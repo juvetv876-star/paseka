@@ -8703,7 +8703,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     // Деревья на землях до их освоения. После открытия клетка свободна.
     for (var row=0; row<H; row++) for (var col=0;col<W;col++) {
       var land=terrs[cellTerr[row*W+col]];
-      if(!land || isUnlocked(land.id) || fixedMap[col+','+row])continue;
+      if(!land || isUnlocked(land.id) || fixedMap[col+','+row] || nearGate(col,row))continue;
       var edge=Math.min(col,row,W-1-col,H-1-row);
       if(edge>2 || S.hash(col,row,213)>(edge===0?.64:edge===1?.28:.12))continue;
       var seed=S.hash(col,row,219);
@@ -9514,6 +9514,48 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     S.ellipse(ctx,bx,by-2,2.4,1.6,'rgba(230,248,255,.9)');S.ellipse(ctx,bx,by,3,2.2,'#f2b929');S.circle(ctx,bx+2,by,1.2,'#3b2412');
     if(p.alert){ctx.fillStyle='#e2463c';ctx.beginPath();ctx.arc(p.x,p.y-78,7,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 10px Nunito,sans-serif';ctx.textAlign='center';ctx.fillText('!',p.x,p.y-74)}
   }
+  var heroCv=null;
+  function fencePosts(){
+    var h=PL.hut.HUT,out=[];
+    for(var i=0;i<=12;i++){var a=Math.PI*(1.02+i*.08);out.push({x:h.x+92*Math.cos(a),y:h.y+40*Math.sin(a)+2})}
+    for(i=0;i<=14;i++){a=Math.PI*(.02+i*.068);if(a>Math.PI*.18&&a<Math.PI*.42)continue;out.push({x:h.x+92*Math.cos(a),y:h.y+40*Math.sin(a)+2})}
+    return out;
+  }
+  function drawHeroLayer(tiles,plants){
+    if(!PL.hut||!gstate().hut)return;
+    var p=PL.hut.heroPos();if(p.hidden)return;
+    var M=ctx.getTransform(),sc=Math.hypot(M.a,M.b);
+    var fx=M.a*p.x+M.c*p.y+M.e,fy=M.b*p.x+M.d*p.y+M.f;
+    var bw=Math.ceil(140*sc),bh=Math.ceil(160*sc),x0=Math.floor(fx-70*sc),y0=Math.floor(fy-140*sc);
+    if(x0>canvas.width||y0>canvas.height||x0+bw<0||y0+bh<0)return;
+    if(!heroCv)heroCv=document.createElement('canvas');
+    if(heroCv.width<bw)heroCv.width=bw;if(heroCv.height<bh)heroCv.height=bh;
+    var hc=heroCv.getContext('2d');
+    hc.setTransform(1,0,0,1,0,0);hc.globalCompositeOperation='source-over';hc.clearRect(0,0,heroCv.width,heroCv.height);
+    hc.setTransform(M.a,M.b,M.c,M.d,M.e-x0,M.f-y0);
+    var c=PL.heroPath.toC(p.x,p.y),hx=c.cx,hy=c.cy;
+    var front=function(x,y,w,h){return hx<x+w-.02&&hy<y+h-.02};
+    var near=function(wx,wy,rx,up){return Math.abs(wx-p.x)<rx+22&&wy>p.y-70&&wy-up<p.y+6};
+    var main=ctx;ctx=hc;
+    try{
+      drawHero();
+      hc.globalCompositeOperation='destination-out';
+      for(var i=0;i<entries.length;i++){
+        var e=entries[i];
+        if(!near(e.cx,e.cy+HH*(e.w+e.h)/2,HW*(e.w+e.h)/2+8,140)||!front(e.x,e.y,e.w,e.h))continue;
+        if(lockedBaked(e))drawEntry(e,{},{});else drawEntry(e,tiles,plants);
+      }
+      var dt=decorTrees();
+      for(i=0;i<dt.length;i++){var t=dt[i],tx=cellX(t.x+.5,t.y+.5),ty=cellY(t.x+.5,t.y+.5);
+        if(near(tx,ty,24,90)&&front(t.x,t.y,1,1))woodlandTree(hc,tx,ty,P,t.seed,t.size)}
+      var hu=PL.hut.HUT;
+      if(near(hu.x,hu.y+14,60,110)&&front(11.28,22.97,1.25,1.25))hutSprite();
+      var fp=fencePosts();hc.strokeStyle='#000';hc.lineWidth=2.6;hc.lineCap='round';
+      for(i=0;i<fp.length;i++){var q=fp[i],qc=PL.heroPath.toC(q.x,q.y);
+        if(near(q.x,q.y,4,12)&&hx<qc.cx+.08&&hy<qc.cy+.08){hc.beginPath();hc.moveTo(q.x,q.y);hc.lineTo(q.x,q.y-11);hc.stroke()}}
+    }finally{hc.globalCompositeOperation='source-over';ctx=main}
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(heroCv,0,0,bw,bh,x0,y0,bw,bh);ctx.restore();
+  }
   function hutLabel(){
     if(!PL.hut||!gstate().hut)return;
     var h=PL.hut.HUT;worldToScreen(h.x-6,h.y+62,hutPin);
@@ -9724,6 +9766,23 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     ctx.globalAlpha = 1;
   }
   /** Объект на закрытой земле запечён в кэш земли (кроме момента открытия) */
+  // просеки там, где лесные тропы входят на пасеку
+  var GATES=[[10.56,19.19],[0.25,8.81],[8.81,0.25],[19.6,16.4]];
+  function nearGate(col,row){for(var i=0;i<GATES.length;i++){var g=GATES[i];if(Math.hypot(col+.5-g[0],row+.5-g[1])<2.3)return true}return false}
+  var decorCache={key:'',list:[]};
+  function decorTrees(){
+    var k=unlockedKey();if(decorCache.key===k&&cellTerr)return decorCache.list;
+    var terrs=data().territories||[],list=[];
+    if(cellTerr)for(var row=0;row<H;row++)for(var col=0;col<W;col++){
+      var land=terrs[cellTerr[row*W+col]];
+      if(!land||isUnlocked(land.id)||fixedMap[col+','+row]||nearGate(col,row))continue;
+      var edge=Math.min(col,row,W-1-col,H-1-row);
+      if(edge>2||S.hash(col,row,213)>(edge===0?.64:edge===1?.28:.12))continue;
+      var seed=S.hash(col,row,219);list.push({x:col,y:row,seed:seed,size:.53+seed*.46});
+    }
+    decorCache={key:k,list:list};return list;
+  }
+  R.decorCells=function(){return decorTrees().map(function(t){return t.x+','+t.y})};
   function lockedBaked(e) {
     var i = terrIndexAt(e.x, e.y);
     if (i < 0) return false;
@@ -9826,7 +9885,6 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     var extras=[];
     if(PL.hut&&st&&st.hut){
       var hy=PL.hut.HUT.y;extras.push({y:hy+14,f:hutSprite},{y:hy+42,f:hutFenceFront});
-      var hp=PL.hut.heroPos();if(!hp.hidden)extras.push({y:hp.y,f:drawHero});
       extras.sort(function(a,b){return a.y-b.y});
     }
     var ej=0;
@@ -9856,6 +9914,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       if (!b.on || b.st === 3 || b.x<vx0 || b.x>vx1 || b.y<vy0 || b.y>vy1) continue;
       S.drawBee(ctx, b.x, b.y - b.z, b.dir, time + i, b.look, b.carry, ((b.look && b.look.size) || 1) * 0.95);
     }
+    drawHeroLayer(tiles,plants);
     F.drawWorld(ctx);
     t0 = pm('bees+fx', t0);
     // пузырьки мёда
@@ -10350,6 +10409,9 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       for(let x=f.x;x<f.x+(f.w||1);x++)for(let y=f.y;y<f.y+(f.h||1);y++)if(x>=0&&y>=0&&x<N&&y<N)g[y*N+x]=1;
     }
     for(const k in s.map.tiles){const [x,y]=k.split(',').map(Number);if(x>=0&&y>=0&&x<N&&y<N)g[y*N+x]=1}
+    // лесные деревья на ещё закрытых землях тоже препятствия
+    const dc=PL.render&&PL.render.decorCells?PL.render.decorCells():[];
+    for(const k of dc){const [x,y]=k.split(',').map(Number);if(x>=0&&y>=0&&x<N&&y<N)g[y*N+x]=1}
     return g;
   }
   const free=(g,x,y)=>x>=0&&y>=0&&x<N&&y<N&&!g[y*N+x];
@@ -10404,7 +10466,8 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
 
   /* Маршрут от двери лачуги до места работы в зоне dest. */
   function route(dest){
-    const k=dest+':'+ver;if(cache[k])return cache[k];
+    const st=PL.game&&PL.game.getState&&PL.game.getState();
+    const k=dest+':'+ver+':'+(st?st.map.unlocked.join(','):'');if(cache[k])return cache[k];
     const g=grid();
     const hutOut=OUT.hut.slice().reverse(); // от двери к краю
     const start=gateCell('hut'),target=INNER[dest]||gateCell(dest);
