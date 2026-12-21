@@ -15,6 +15,7 @@
 
 
 
+
 <style>/* Пасека Плетнёво — дизайн-токены (палитра «бумага и мёд»). Владелец: ui_dev */
 
 :root {
@@ -2043,6 +2044,24 @@ button.hud-pill:active {
 @media(prefers-reduced-motion:reduce){.hut-pet-pic svg,.mini-bear .bush.bear::after{animation:none}}
 .hut-game header .flight-lvl{display:grid;place-items:center;height:43px;width:43px;border-radius:50%;background:#f3c64d;border:1px solid #b07a22;color:#5e3a10;font-size:18px}
 
+body.visiting #hud,body.visiting #nav,body.visiting .tutorial,body.visiting [data-tut]{display:none!important}
+#visit-bar{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;width:min(94vw,560px);pointer-events:none}
+.visit-card{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:20px;background:#fff7e6f7;border:2px solid #9d6e3f;box-shadow:inset 0 0 0 3px #fff5d5,0 5px 0 #694626,0 10px 25px #13332e4f;color:#4a2e14}
+.visit-card>div{display:grid;gap:1px;min-width:0;flex:1}
+.visit-card small{font:800 11px/1.2 var(--font-body);letter-spacing:1px;color:#916021}
+.visit-card b{font:20px/1.15 var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.visit-card span{font-size:13px;color:#6a4a26}
+.visit-card .btn{flex:none}
+.visit-form{display:flex;gap:6px;margin-top:8px}
+.visit-form .text-input{flex:1;min-width:0}
+.visit-link{width:100%;margin-top:8px;font-size:12px}
+.visit-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.visit-list li{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:#fffbf1;border:1.5px solid #e0c48f}
+.visit-list li>div{flex:1;display:grid;min-width:0}
+.visit-list small{color:#916021;font-size:12px}
+.visit-list .btn-ghost{min-width:36px;padding:6px 10px}
+.visit-note{margin:8px 0 0;font-size:12px;color:#8a6a3f}
+
 /* Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito) Nunito-Italic[wght].ttf: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -2261,6 +2280,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
 <!--UI-SCRIPTS-->
+
 
 
 
@@ -3975,6 +3995,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       lake:{level:1,round:null},
       flight:{level:1,best:0},
       hut:hutDefaults(),
+      friends:[],
       bees: { owned: {}, hatches: 0, pity: 0 },
       quests: {},
       edu: { answered: {} },
@@ -4104,6 +4125,8 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
         s.lake.round={board:r.board,left:r.left,score:r.score,won:r.won===true};
       }
     }
+    if(Array.isArray(o.friends))s.friends=o.friends.filter(function(f){return isObj(f)&&typeof f.n==='string'&&typeof f.code==='string'&&/^[zj][A-Za-z0-9_-]{8,20000}$/.test(f.code)}).slice(0,20)
+      .map(function(f){return {n:f.n.slice(0,24),l:Math.max(1,Math.min(99,Math.floor(num(f.l,1)))),code:f.code,at:num(f.at,0)}});
     if(isObj(o.hut))sanitizeHut(s,o.hut);
     if(isObj(o.flight)){
       s.flight.level=Math.max(1,Math.min(100000,Math.floor(num(o.flight.level,1))));
@@ -8843,6 +8866,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   }
 
   function tap(sx, sy) {
+    if(PL.visit&&PL.visit.active())return; // в гостях только смотрим
     var point=screenToWorld(sx,sy,{});
     if(!placing && (((point.x-lakeX)/139)**2+((point.y-lakeY)/76)**2<1 ||
       (Math.abs(sx-lakePin.x)<69 && Math.abs(sy-lakePin.y)<24))){
@@ -11398,7 +11422,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     var lb = panelState.leaderboard;
     var code = PL.social && PL.social.friendCode ? PL.social.friendCode() : '';
 
-    var html =
+    var html = (PL.visit ? PL.visit.panelHtml() : '') +
       '<div class="card card--highlight">' +
         '<div class="card-title">Позови друзей на пасеку</div>' +
         '<div class="card-desc">Соревнуйся по урожаю мёда и развитию усадьбы.</div>' +
@@ -13731,6 +13755,176 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
 
   PL.hut={open,close,send,finish,upgrade,promote,craft,feed,petUp,resolve,startMini,heroPos,HUT,STAGES,SLOTS,DEST,QUESTS,defense,
     _skip:s=>{skew+=s*1000},_tab:t=>{tab=t;rerender()},_endMini:()=>endMini()};
+})();
+
+;
+/* Гости: деревня игрока упаковывается в ссылку, друг открывает её в режиме просмотра.
+   Своя пасека на время визита сохраняется и ставится на паузу, ничего чужого в неё не пишется. */
+(()=>{
+  'use strict';
+  const PL=window.PL;
+  const VER=1,MAX_FRIENDS=20;
+  let own=null,current=null;
+  const toast=(text,type)=>PL.bus.emit('toast',{text,type:type||'info'});
+  const esc=s=>PL.util&&PL.util.esc?PL.util.esc(s):String(s);
+
+  /* ---------- упаковка ---------- */
+  function nick(){
+    const s=PL.game.getState();
+    try{const a=PL.accounts&&PL.accounts.nick&&PL.accounts.nick();if(a)return a}catch(e){}
+    return (s.player&&s.player.name)||'Пасечник';
+  }
+  function snapshot(){
+    const s=PL.game.getState(),tiles=[];
+    for(const k in s.map.tiles){
+      const t=s.map.tiles[k],[x,y]=k.split(',').map(Number);
+      if(t.kind==='hive')tiles.push([x,y,'h',t.lvl,t.sort||'']);
+      else if(t.kind==='plant')tiles.push([x,y,'p',t.id,t.stage]);
+    }
+    const h=s.hut||{};
+    let honey=0;for(const k in s.res.honey)honey+=+s.res.honey[k]||0;
+    return {v:VER,n:String(nick()).slice(0,24),l:s.player.level,u:s.map.unlocked.slice(),c:Object.keys(s.map.cleared||{}),t:tiles,
+      cal:[s.cal.year,s.cal.seasonIdx],hut:[h.stage||0,(h.pet&&h.pet.lvl)||1,h.slots?Object.values(h.slots):[]],
+      lk:(s.lake&&s.lake.level)||1,fl:(s.flight&&s.flight.level)||1,
+      st:[Math.round((s.stats&&s.stats.honeyTotal)||0),Object.keys(s.bees.owned||{}).length,PL.game.score?Math.round(PL.game.score()):0],at:Date.now()};
+  }
+  const b64u=bytes=>{let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+  const unb64u=str=>{str=str.replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';const b=atob(str),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+  async function pipe(bytes,Stream,mode){const s=new Blob([bytes]).stream().pipeThrough(new Stream(mode));return new Uint8Array(await new Response(s).arrayBuffer())}
+  async function encode(obj){
+    const raw=new TextEncoder().encode(JSON.stringify(obj));
+    if(typeof CompressionStream==='function'){try{return 'z'+b64u(await pipe(raw,CompressionStream,'deflate-raw'))}catch(e){}}
+    return 'j'+b64u(raw);
+  }
+  async function decode(code){
+    code=String(code||'').trim();
+    const m=/[#&?]v=([zj][A-Za-z0-9_-]+)/.exec(code);if(m)code=m[1];
+    if(!/^[zj][A-Za-z0-9_-]{8,20000}$/.test(code))throw new Error('Это не похоже на ссылку на деревню');
+    let bytes=unb64u(code.slice(1));
+    if(code[0]==='z'){if(typeof DecompressionStream!=='function')throw new Error('Браузер не умеет открывать сжатые ссылки');bytes=await pipe(bytes,DecompressionStream,'deflate-raw')}
+    const o=JSON.parse(new TextDecoder().decode(bytes));
+    if(!o||o.v!==VER||!Array.isArray(o.t)||!Array.isArray(o.u))throw new Error('Ссылка повреждена');
+    return {snap:o,code};
+  }
+  const SITE='https://juvetv876-star.github.io/paseka/';
+  // с ПК (file://) ссылка ведёт на сайт, иначе у друга она не откроется
+  function link(code){return (/^https?:$/.test(location.protocol)?location.href.split('#')[0]:SITE)+'#v='+code}
+
+  /* ---------- гостевое состояние ---------- */
+  function guestState(o){
+    const st=PL.game._st,g=st.defaults(1),D=PL.data||{};
+    const terr=(D.territories||[]).map(t=>t.id),plants=D.plants||{},sorts=D.sorts||{};
+    g.player={name:String(o.n||'Пасечник').slice(0,24),tgId:null,level:Math.max(1,Math.min(99,o.l|0)),xp:0};
+    g.map.unlocked=o.u.filter(id=>terr.indexOf(id)>=0);if(g.map.unlocked.indexOf('home')<0)g.map.unlocked.unshift('home');
+    g.map.tiles={};
+    for(const t of o.t.slice(0,800)){
+      if(!Array.isArray(t))continue;const x=t[0]|0,y=t[1]|0;if(x<0||y<0||x>40||y>40)continue;
+      if(t[2]==='h')g.map.tiles[x+','+y]={kind:'hive',lvl:Math.max(1,Math.min(6,t[3]|0)),stored:0,sort:sorts[t[4]]?t[4]:null,queen:null,mix:{}};
+      if(t[2]==='p'&&plants[t[3]])g.map.tiles[x+','+y]={kind:'plant',id:t[3],age:0,stage:Math.max(0,Math.min(3,t[4]|0)),bloomT:0};
+    }
+    g.map.cleared={};(o.c||[]).slice(0,400).forEach(k=>{if(/^\d+,\d+$/.test(k))g.map.cleared[k]=true});
+    if(Array.isArray(o.cal)){g.cal.year=Math.max(1,o.cal[0]|0);g.cal.seasonIdx=Math.max(0,Math.min(3,o.cal[1]|0))}
+    g.tutorial={step:99,done:true};
+    if(g.hut&&Array.isArray(o.hut)){g.hut.stage=Math.max(0,Math.min(3,o.hut[0]|0));g.hut.pet.lvl=Math.max(1,Math.min(10,o.hut[1]|0))}
+    g.lake.level=Math.max(1,o.lk|0);g.flight.level=Math.max(1,o.fl|0);
+    g.res.coins=0;g.lastSeen=Date.now();
+    return st.serialize(g);
+  }
+
+  /* ---------- визит ---------- */
+  async function open(code){
+    let d;try{d=await decode(code)}catch(e){toast(e.message,'warn');return false}
+    if(current)leave(true);
+    if(PL.accounts&&PL.accounts.busy&&!own){toast('Подожди, идёт сохранение профиля');return false}
+    PL.ui&&PL.ui.close&&PL.ui.close();
+    PL.bus.emit('state:changed',{reason:'visit'}); // свежий сейв своей пасеки
+    own=PL.game.serialize();
+    PL.accounts.busy=true; // пауза: игровой цикл и сохранение не работают
+    current=d.snap;
+    PL.game.init(guestState(d.snap));
+    remember(d.snap,d.code);
+    document.body.classList.add('visiting');
+    banner();
+    PL.render.resetView&&PL.render.resetView();
+    PL.bus.emit('sfx',{name:'ui_open'});
+    return true;
+  }
+  function leave(silent){
+    if(!own)return;
+    const back=own;own=null;current=null;
+    PL.game.init(back);
+    PL.accounts.busy=false;
+    document.body.classList.remove('visiting');
+    const b=document.getElementById('visit-bar');if(b)b.remove();
+    if(location.hash.indexOf('v=')>=0)history.replaceState(null,'',location.href.split('#')[0]);
+    PL.render.resetView&&PL.render.resetView();
+    PL.bus.emit('state:changed',{reason:'visit-end'});
+    if(!silent)toast('Ты снова на своей пасеке');
+  }
+  function banner(){
+    let b=document.getElementById('visit-bar');if(!b){b=document.createElement('div');b.id='visit-bar';document.body.append(b)}
+    const o=current,stage=PL.hut?PL.hut.STAGES[(o.hut&&o.hut[0])||0].name:'';
+    b.innerHTML='<div class="visit-card"><div><small>В ГОСТЯХ</small><b>'+esc(o.n)+'</b><span>Ур. '+o.l+' · '+esc(stage)+' · '+o.u.length+' зон · '+o.t.filter(t=>t[2]==='h').length+' ульев · '+(o.st?o.st[0]:0)+' кг мёда</span></div>'+
+      '<button class="btn btn-primary" data-visit="home">Домой</button></div>';
+    b.querySelector('[data-visit=home]').onclick=()=>leave();
+  }
+
+  /* ---------- друзья ---------- */
+  function list(){const s=PL.game.getState();if(!Array.isArray(s.friends))s.friends=[];return s.friends}
+  function remember(o,code){
+    if(!own)return;
+    // пишем в свою пасеку: распаковываем, добавляем, упаковываем обратно
+    try{
+      const mine=JSON.parse(own);mine.friends=Array.isArray(mine.friends)?mine.friends:[];
+      if(o.n===(mine.player&&mine.player.name))return; // своя деревня в друзья не попадает
+      const i=mine.friends.findIndex(f=>f.n===o.n);
+      const entry={n:o.n,l:o.l,code,at:Date.now()};
+      if(i>=0)mine.friends.splice(i,1);
+      mine.friends.unshift(entry);mine.friends.length=Math.min(mine.friends.length,MAX_FRIENDS);
+      own=JSON.stringify(mine);
+    }catch(e){}
+  }
+  function remove(i){list().splice(i,1);PL.bus.emit('state:changed',{reason:'friends'})}
+  async function share(){
+    const code=await encode(snapshot()),url=link(code);
+    const text='Загляни ко мне на пасеку «Усадьбы Плетнево»';
+    try{
+      if(navigator.share){await navigator.share({title:'Пасека Плетнёво',text,url});return url}
+    }catch(e){if(e&&e.name==='AbortError')return url}
+    try{await navigator.clipboard.writeText(url);toast('Ссылка на твою деревню скопирована. Отправь её другу.')}
+    catch(e){toast('Скопируй ссылку из поля ниже и отправь другу.')}
+    const f=document.querySelector('[data-visit-link]');if(f){f.hidden=false;f.value=url;f.select()}
+    return url;
+  }
+  function panelHtml(){
+    const fr=list();
+    return '<div class="card card--highlight visit-panel"><div class="card-title">Деревни друзей</div>'+
+      '<div class="card-desc">Отправь другу ссылку на свою деревню, а его ссылку вставь сюда. Откроется его пасека в режиме просмотра, твоя в это время на паузе.</div>'+
+      '<div class="card-actions"><button type="button" class="btn btn-primary btn-full" data-visit="share">Поделиться своей деревней</button></div>'+
+      '<input class="text-input visit-link" data-visit-link readonly hidden aria-label="Ссылка на твою деревню">'+'<form class="visit-form" data-visit-form><input class="text-input" name="code" placeholder="Ссылка или код друга" autocomplete="off"><button class="btn btn-secondary" type="submit">В гости</button></form>'+
+      (fr.length?'<ul class="visit-list">'+fr.map((f,i)=>'<li><div><b>'+esc(f.n)+'</b><small>Ур. '+(f.l|0)+' · снимок от '+new Date(f.at).toLocaleDateString('ru-RU')+'</small></div><button class="btn btn-secondary" data-visit="go" data-i="'+i+'">В гости</button><button class="btn btn-ghost" data-visit="del" data-i="'+i+'" aria-label="Убрать из списка">×</button></li>').join('')+'</ul>'
+        :'<p class="card-desc">Друзей пока нет. Как только откроешь чью-то ссылку, деревня появится здесь.</p>')+
+      '<p class="visit-note">Деревня передаётся снимком: чтобы увидеть свежие изменения, попроси друга прислать ссылку заново.</p></div>';
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-visit]');if(!b||b.closest('#visit-bar'))return;
+    const a=b.dataset.visit,fr=list();
+    if(a==='share')share();
+    if(a==='go'&&fr[b.dataset.i])open(fr[b.dataset.i].code);
+    if(a==='del'){remove(+b.dataset.i);PL.ui&&PL.ui.renderSheet&&PL.ui.renderSheet()}
+  });
+  document.addEventListener('submit',e=>{
+    const f=e.target.closest('[data-visit-form]');if(!f)return;e.preventDefault();
+    const v=f.elements.code.value;if(v.trim())open(v);
+  });
+  window.addEventListener('hashchange',()=>{if(/#v=/.test(location.hash))open(location.hash)});
+  PL.bus.on('game:ready',()=>{
+    if(!/#v=/.test(location.hash))return;
+    const wait=()=>{if(document.querySelector('.splash')||(PL.accounts&&PL.accounts.busy))return setTimeout(wait,300);open(location.hash)};
+    setTimeout(wait,300);
+  });
+
+  PL.visit={open,leave,share,snapshot,encode,decode,panelHtml,active:()=>!!own,list};
 })();
 
 ;
