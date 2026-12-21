@@ -4020,6 +4020,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       flight:{level:1,best:0},
       hut:hutDefaults(),
       friends:[],
+      gifts:{},
       bees: { owned: {}, hatches: 0, pity: 0 },
       quests: {},
       edu: { answered: {} },
@@ -4128,6 +4129,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     var hn = numMap(o.res.honey); Object.keys(hn).forEach(function (k) { s.res.honey[k] = hn[k]; });
     s.res.seeds = numMap(o.res.seeds);
 
+    if (isObj(o.gifts)) Object.keys(o.gifts).forEach(function (k) { if (/^[a-z0-9_]{1,30}$/.test(k) && o.gifts[k] === true) s.gifts[k] = true; });
     if (isObj(o.cal)) {
       s.cal.year = Math.max(1, Math.floor(num(o.cal.year, 1)));
       s.cal.seasonIdx = Math.max(0, Math.floor(num(o.cal.seasonIdx, 0))) % 4;
@@ -4729,6 +4731,22 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     return honey;
   }
 
+  /* одноразовые подарки конкретным профилям (по нику) */
+  var GIFTS = [{ id: 'daniil_1000', nick: 'даниил', text: 'Подарок от пасеки: по 1000 монет, воска, молочка, пыльцы, чипов и священных текстов',
+    give: { coins: 1000, wax: 1000, jelly: 1000 }, hut: { pollen: 1000, chips: 1000, scrolls: 1000 } }];
+  function claimGifts(nick) {
+    nick = String(nick || '').trim().normalize('NFKC').toLowerCase();
+    if (!S.gifts) S.gifts = {};
+    var got = [];
+    GIFTS.forEach(function (g) {
+      if (g.nick !== nick || S.gifts[g.id]) return;
+      S.gifts[g.id] = true; grant(g.give); if (g.give.coins) S.stats.coinsEarned -= g.give.coins; // подарок не идёт в статистику заработка
+      if (g.hut && S.hut) Object.keys(g.hut).forEach(function (k) { S.hut.res[k] = (S.hut.res[k] || 0) + g.hut[k]; });
+      got.push(g);
+    });
+    if (got.length) { dirty(); resChanged(); changed('gift'); }
+    return got.map(function (g) { return g.text; });
+  }
   /* ручной выбор сезона: сезон начинается с начала, год не меняется */
   var PICK_CD = 60;
   function pickCooldown() { var t = num(S.cal.pickT, -1e9); return Math.max(0, Math.ceil(PICK_CD - (S.stats.playSec - t))); }
@@ -5344,7 +5362,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   var api = {
     init: init, tick: tick, serialize: serialize, reset: reset,
     getState: function () { return S; },
-    season: g(season), setSeason: g(setSeason), seasonCooldown: g(pickCooldown), tileAt: g(tileAt), territoryAt: g(territoryAt), canPlace: canPlace,
+    season: g(season), setSeason: g(setSeason), claimGifts: g(claimGifts), seasonCooldown: g(pickCooldown), tileAt: g(tileAt), territoryAt: g(territoryAt), canPlace: canPlace,
     hiveInfo: g(hiveInfo), plantInfo: g(plantInfo), canAfford: canAfford, xpInfo: g(xpInfo),
     quests: g(questsList), activeEvent: g(activeEvent), nextQuiz: g(nextQuiz), score: g(score), rewards: g(rewardsList),
     species: g(speciesList), freeQueens: g(freeQueens), inRange: inRange, hiveRange: hiveRange,
@@ -5506,6 +5524,8 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       if(!PL.game._st.deserialize(a.game))throw Error('Сохранение повреждено');
       const game=a.game;delete a.game;current=a;dialog.close();dialog.innerHTML='';switchTo(game);
       PL.bus.emit('toast',{text:'Профиль: '+a.nick,type:'ok'});
+      const gifts=PL.game.claimGifts?PL.game.claimGifts(a.nick):[];
+      if(gifts&&gifts.length){await A.save(PL.game.serialize()).catch(A.warn);gifts.forEach(t=>PL.bus.emit('toast',{text:t,type:'ok'}));PL.bus.emit('res:changed',{})}
     }catch(ex){err.textContent=message(ex);f.querySelector('[type=submit]').disabled=false}
     finally{A.busy=false}
   }
