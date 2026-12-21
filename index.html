@@ -1933,6 +1933,23 @@ button.hud-pill:active {
 .lake-result>div{width:min(100%,320px);display:grid;gap:12px;padding:22px 16px}
 @media(max-height:590px){.lake-game{gap:7px;padding:5px 0;--side:min(93vw,calc(100dvh - 161px))}.lake-game header{padding:3px 8px}.lake-game footer{font-size:12px;min-height:38px;padding:4px 9px}.lake-game section{padding:7px}}
 @media(prefers-reduced-motion:reduce){.lake-grid button.pop svg{animation:none}}
+/* выбор сезона */
+button.hud-season{cursor:pointer;font:inherit;color:inherit;text-align:left}
+button.hud-season:hover{border-color:var(--border-strong)}
+button.hud-season:focus-visible{outline:2px solid var(--color-honey,#E9A820);outline-offset:2px}
+.hud-season-pop{width:min(320px,calc(100vw - 24px))}
+.season-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.season-opt{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--surface-card,#fff);cursor:pointer;font:inherit;color:var(--color-ink);text-align:left;min-height:56px}
+.season-opt:hover{border-color:var(--border-strong);transform:translateY(-1px)}
+.season-opt.is-current{border:2px solid var(--color-honey,#E9A820);background:rgba(233,168,32,.12);cursor:default}
+.season-opt[aria-disabled=true]:not(.is-current){opacity:.5;cursor:not-allowed}
+.season-opt-icon{width:26px;height:26px;flex-shrink:0;display:inline-flex}
+.season-opt-icon svg{width:100%;height:100%}
+.season-opt-main{display:flex;flex-direction:column;min-width:0}
+.season-opt-name{font-size:13px;font-weight:800}
+.season-opt-sub{font-size:11px;opacity:.75;line-height:1.25}
+.season-opt--spring .season-opt-icon{color:#6BAA3C}.season-opt--summer .season-opt-icon{color:#E9A820}.season-opt--autumn .season-opt-icon{color:#C86A2A}.season-opt--winter .season-opt-icon{color:#5B8FC9}
+.season-opt-now{font-size:10px;font-weight:800;color:#A9700B;text-transform:uppercase;letter-spacing:.03em}
 
 .flight-screen{background-color:#5f8f45}
 .flight-game{--fw:min(96vw,1000px);width:var(--fw)}
@@ -4117,6 +4134,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       s.cal.seasonT = Math.max(0, num(o.cal.seasonT, 0));
       s.cal.day = Math.max(1, Math.floor(num(o.cal.day, 1)));
       s.cal.dayT = Math.max(0, num(o.cal.dayT, 0));
+      if (o.cal.pickT != null) s.cal.pickT = num(o.cal.pickT, 0);
     }
 
     if (Array.isArray(o.map.unlocked)) {
@@ -4711,6 +4729,19 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     return honey;
   }
 
+  /* ручной выбор сезона: сезон начинается с начала, год не меняется */
+  var PICK_CD = 60;
+  function pickCooldown() { var t = num(S.cal.pickT, -1e9); return Math.max(0, Math.ceil(PICK_CD - (S.stats.playSec - t))); }
+  function setSeason(idx) {
+    var ss = seasons(); idx = Math.floor(num(idx, -1));
+    if (idx < 0 || idx >= ss.length) return fail('Нет такого сезона');
+    if (idx === S.cal.seasonIdx) return fail('Этот сезон уже идёт');
+    var cd = pickCooldown(); if (cd > 0) return fail('Сменить сезон можно через ' + cd + ' с');
+    var prev = seasonDef();
+    S.cal.seasonIdx = idx; S.cal.seasonT = 0; S.cal.pickT = S.stats.playSec;
+    onSeasonChange(prev); changed('season');
+    return { ok: true, id: seasonDef().id };
+  }
   /* ================= чтение ================= */
   function season() {
     var sd = seasonDef();
@@ -5313,7 +5344,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   var api = {
     init: init, tick: tick, serialize: serialize, reset: reset,
     getState: function () { return S; },
-    season: g(season), tileAt: g(tileAt), territoryAt: g(territoryAt), canPlace: canPlace,
+    season: g(season), setSeason: g(setSeason), seasonCooldown: g(pickCooldown), tileAt: g(tileAt), territoryAt: g(territoryAt), canPlace: canPlace,
     hiveInfo: g(hiveInfo), plantInfo: g(plantInfo), canAfford: canAfford, xpInfo: g(xpInfo),
     quests: g(questsList), activeEvent: g(activeEvent), nextQuiz: g(nextQuiz), score: g(score), rewards: g(rewardsList),
     species: g(speciesList), freeQueens: g(freeQueens), inRange: inRange, hiveRange: hiveRange,
@@ -10830,7 +10861,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   var UI = (PL._ui = PL._ui || {});
 
   var rootEl = null;
-  var honeyPopoverOpen = false;
+  var honeyPopoverOpen = false, seasonPopoverOpen = false;
   var prevVals = { honey: null, coins: null, wax: null, jelly: null };
 
   function totalHoney(res) {
@@ -10903,6 +10934,26 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     );
   }
 
+  function renderSeasonPopover() {
+    if (!seasonPopoverOpen) return '';
+    var ss = (PL.data && PL.data.seasons) || [], cur = PL.game.season(), cd = PL.game.seasonCooldown ? PL.game.seasonCooldown() : 0;
+    var guest = PL.visit && PL.visit.active && PL.visit.active();
+    var items = ss.map(function (d, i) {
+      var on = i === cur.idx, mins = Math.round((d.lenSec || 0) / 60);
+      return '<button type="button" class="season-opt season-opt--' + PL.util.esc(d.id) + (on ? ' is-current' : '') + '" data-hud-action="pick-season" data-idx="' + i + '"' + (on || guest ? ' aria-disabled="true"' : '') + ' aria-pressed="' + on + '">' +
+        '<span class="season-opt-icon">' + UI.icon(d.id) + '</span>' +
+        '<span class="season-opt-main"><span class="season-opt-name">' + PL.util.esc(d.name) + '</span>' + (on ? '<span class="season-opt-now">идёт сейчас</span>' : '') +
+        '<span class="season-opt-sub">Взяток ×' + (d.flowMul || 0) + ' · рост ×' + (d.growMul || 0) + ' · ' + mins + ' мин</span></span>' +
+      '</button>';
+    }).join('');
+    return '<div class="hud-popover hud-season-pop" role="region" aria-label="Выбор сезона">' +
+      '<div class="hud-popover-head"><span class="hud-popover-title">Выбор сезона</span>' +
+      '<button type="button" class="btn btn-sm btn-secondary" data-hud-action="close-season">Закрыть</button></div>' +
+      '<div class="season-opts">' + items + '</div>' +
+      '<p class="card-desc">' + (guest ? 'В гостях сезон менять нельзя.' : cd > 0 ? 'Следующая смена через ' + cd + ' с.' : 'Выбранный сезон начнётся с начала, год не изменится.') + '</p>' +
+    '</div>';
+  }
+
   function renderPlacingBar(state) {
     var placing = UI.placing;
     if (!placing) return '';
@@ -10938,8 +10989,20 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
         honeyPopoverOpen=false;PL.ui.close();PL.render.visitHut();
       } else if (act === 'flight') {
         honeyPopoverOpen=false;PL.ui.close();PL.render.visitFlight();
+      } else if (act === 'toggle-season') {
+        seasonPopoverOpen = !seasonPopoverOpen; honeyPopoverOpen = false;
+        UI.renderHud();
+      } else if (act === 'close-season') {
+        seasonPopoverOpen = false;
+        UI.renderHud();
+      } else if (act === 'pick-season') {
+        if (btn.getAttribute('aria-disabled') === 'true') return;
+        var r = PL.game.setSeason(+btn.getAttribute('data-idx'));
+        if (r && r.ok) { seasonPopoverOpen = false; }
+        else PL.bus.emit('toast', { text: (r && r.reason) || 'Не получилось', type: 'warn' });
+        UI.renderHud();
       } else if (act === 'toggle-honey') {
-        honeyPopoverOpen = !honeyPopoverOpen;
+        honeyPopoverOpen = !honeyPopoverOpen; seasonPopoverOpen = false;
         UI.renderHud();
       } else if (act === 'close-honey') {
         honeyPopoverOpen = false;
@@ -11033,15 +11096,15 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
             '</span>' +
           '</button>' +
 
-          '<div class="hud-season" aria-label="Сезон: ' + PL.util.esc(season.name) + ', год ' + (season.year || 1) + '">' +
+          '<button type="button" class="hud-season" data-hud-action="toggle-season" aria-expanded="' + seasonPopoverOpen + '" aria-label="Сезон: ' + PL.util.esc(season.name) + ', год ' + (season.year || 1) + '. Выбрать сезон">' +
             '<span class="hud-season-icon">' + UI.icon(season.id || 'spring') + '</span>' +
             '<span class="hud-bar-wrap">' +
               '<span class="hud-bar-label"><span>' + PL.util.esc(season.name) + '</span><span class="hud-bar-sub num">г. ' + (season.year || 1) + '</span></span>' +
               '<span class="hud-bar"><span class="hud-bar-fill hud-bar-fill--' + PL.util.esc(season.id || 'spring') + '" style="width:' + Math.round(PL.util.clamp(season.progress || 0, 0, 1) * 100) + '%"></span></span>' +
             '</span>' +
-          '</div>' +
+          '</button>' +
         '</div>' +
-        renderHoneyPopover(state);
+        renderSeasonPopover() + renderHoneyPopover(state);
     }
 
     if (ready.count > 0 && !sheetOpen && !placing && (!UI.tutorialActive || UI.tutorialCompact)) {
