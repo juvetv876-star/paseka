@@ -19,6 +19,7 @@
 
 
 
+
 <style>/* Пасека Плетнёво — дизайн-токены (палитра «бумага и мёд»). Владелец: ui_dev */
 
 :root {
@@ -2249,6 +2250,18 @@ dialog:has(#keeper:not([hidden])){padding-bottom:118px}
 .depot-cols aside,.depot-card{grid-template-columns:minmax(0,1fr)}.depot-cols aside>*{min-width:0}.auto-opts{flex-wrap:wrap}
 .depot-card .depot-comb{grid-area:auto}
 
+.rail-screen{background:#35553a}
+.rail-scene canvas{cursor:pointer}
+.rail-steps{display:flex;gap:6px}.rail-steps i{flex:1;height:8px;border-radius:8px;background:#e2d1a9}.rail-steps .done{background:#4f8a4b}.rail-steps .now{background:#e9a634}
+.rail-tale{display:flex;gap:14px;align-items:flex-end}.rail-tale>div{flex:1;min-width:0;align-self:center}.rail-tale img{width:92px;height:122px;object-fit:contain;object-position:50% 100%;flex:none}
+.rail-tale h3{font-size:22px!important;margin-bottom:6px!important}.rail-tale p{font-size:16px!important;line-height:1.42!important;color:#482f18!important}
+.rail-act{width:100%}
+.rail-send{display:flex;flex-wrap:wrap;gap:8px}.rail-send .btn{flex:1 1 200px}
+.rail-way{display:grid;gap:8px;justify-items:center;text-align:center;padding:6px 0}.rail-way>b{font:44px/1 var(--font-display);color:#4a2e14}
+.rail-card{background:#eef6e4f7}
+@media(max-width:450px){.rail-screen .lake-game h2,.rail-screen h2{font-size:19px}.rail-send{position:sticky;bottom:-2px;background:#fff7e6;padding:8px 0;margin:0 -2px}.rail-tale img{width:76px;height:104px}}
+.rail-screen #rbody{overflow:visible}.rail-screen .depot-qty input{width:88px}.rail-screen .depot-qty .all{padding:0 7px}
+
 /* Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito) Nunito-Italic[wght].ttf: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -2468,7 +2481,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
 
+
 <!--UI-SCRIPTS-->
+
 
 
 
@@ -2601,6 +2616,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         { id: 'fish', kind: 'fish', name: 'Рыба с озера', unit: 'кг', color: '#6FA9BF', base: 45, w: 1, step: 1, season: { spring: 1.0, summer: 0.9, autumn: 1.15, winter: 1.6 } }
       ],
       comb: { honey: 1, wax: 2 },
+      rail: { sec: 1200 }, // поезд: весь мёд за раз, 20 минут. Открывается историей после последнего уровня двора
       levels: [
         { name: 'Пикап', trucks: 1, cap: 12, sec: 60 },
         { name: 'Фургон', trucks: 1, cap: 30, sec: 55, cost: { coins: 300, wax: 5 } },
@@ -2610,15 +2626,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ]
     },
 
-    /* Тотем-пугало: ставится на клетку и отпугивает птиц вокруг. r: радиус в клетках, ch: доля отпугнутых */
+    /* Тотем-пугало: с первого уровня держит всё своё поле, уровни дают полю небольшие растущие бонусы. grow: рост цветов, honey: мёд ульев */
     totem: {
       cost: { coins: 1000000 }, reqLevel: 10,
       levels: [
-        { name: 'Соломенное пугало', r: 3, ch: 0.7 },
-        { name: 'Пугало в шляпе', r: 4, ch: 0.8, cost: { coins: 300000 } },
-        { name: 'Пугало с бубенцами', r: 5, ch: 0.88, cost: { coins: 500000 } },
-        { name: 'Ветряной страж', r: 7, ch: 0.95, cost: { coins: 800000 } },
-        { name: 'Золотой тотем', r: 20, ch: 1, cost: { coins: 1200000 } }
+        { name: 'Соломенное пугало', grow: 0.02, honey: 0.01 },
+        { name: 'Пугало в шляпе', grow: 0.05, honey: 0.02, cost: { coins: 100000 } },
+        { name: 'Пугало с бубенцами', grow: 0.09, honey: 0.035, cost: { coins: 200000 } },
+        { name: 'Ветряной страж', grow: 0.14, honey: 0.055, cost: { coins: 350000 } },
+        { name: 'Золотой тотем', grow: 0.2, honey: 0.08, cost: { coins: 600000 } }
       ]
     },
 
@@ -3162,7 +3178,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       { id: 'boost_grow', type: 'boost', ref: 'grow', value: 2, durSec: 120, name: 'Тёплый дождик', desc: 'Ускоряет рост медоносов в 2 раза на 2 минуты.', cost: { coins: 45, wax: 2 }, reqLevel: 2 },
       { id: 'boost_jelly', type: 'boost', ref: 'jelly_pack', give: { jelly: 1 }, name: 'Маточное молочко · 1 шт.', desc: 'Первые 12 штук по 30 воска. Дальше на 5 дороже за каждую, до 50.', cost: { wax: 30 }, reqLevel: 2 },
       { id: 'boost_rate', type: 'boost', ref: 'rate', value: 1.75, durSec: 120, name: 'Ароматная подкормка', desc: 'Ускоряет сбор мёда во всех ульях на 75% на 2 минуты.', cost: { coins: 75, wax: 4 }, reqLevel: 3 },
-      { id: 'totem', type: 'totem', ref: 'totem', name: 'Тотем «Пугало»', desc: 'Отгоняет птиц, которые с 10 уровня клюют цветы. Пять уровней прокачки, каждый защищает шире.', cost: { coins: 1000000 }, reqLevel: 10 }
+      { id: 'totem', type: 'totem', ref: 'totem', name: 'Тотем «Пугало»', desc: 'Не пускает птиц на поле, где стоит. На каждое поле своё пугало. Уровни понемногу ускоряют цветы и прибавляют мёд на этом поле.', cost: { coins: 1000000 }, reqLevel: 10 }
     ],
 
     /* Уровни 1–20 */
@@ -4226,6 +4242,9 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     d.lvl=i(o.lvl,1,5);d.combs=i(o.combs,0,1e9);d.sent=i(o.sent,0,1e9);d.earned=i(o.earned,0,1e12);d.auto=i(o.auto,0,5);d.load=goods(o.load);
     if(Array.isArray(o.jobs))d.jobs=o.jobs.filter(function(j){return isObj(j)&&typeof j.start==='number'&&isFinite(j.start)&&num(j.dur,0)>0&&j.dur<=36e5}).slice(0,3)
       .map(function(j){return {start:Math.min(j.start,now()),dur:+j.dur,coins:i(j.coins,0,1e9),items:goods(j.items),slot:i(j.slot,0,2)}});
+    var r=isObj(o.rail)?o.rail:{},j=r.job;
+    d.rail={story:i(r.story,0,5),trips:i(r.trips,0,1e9),kg:Math.max(0,Math.min(1e12,num(r.kg,0))),earned:i(r.earned,0,1e15),job:null};
+    if(isObj(j)&&typeof j.start==='number'&&isFinite(j.start)&&num(j.dur,0)>0&&j.dur<=36e5)d.rail.job={start:Math.min(j.start,now()),dur:+j.dur,coins:i(j.coins,0,1e13),items:goods(j.items)};
   }
 
   /** Дефолтное состояние новой игры. seed — число для PRNG (по умолчанию от времени). */
@@ -4245,7 +4264,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       lake:{level:1,round:null},
       flight:{level:1,best:0},
       hut:hutDefaults(),
-      depot:{lvl:1,combs:0,load:{},jobs:[],sent:0,earned:0,auto:0},
+      depot:{lvl:1,combs:0,load:{},jobs:[],sent:0,earned:0,auto:0,rail:{story:0,trips:0,kg:0,earned:0,job:null}},
       fishing:{kg:0,caught:0,rod:0,line:0,bait:0,log:{},best:{}},
       friends:[],
       gifts:{},
@@ -4834,7 +4853,8 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   function guest() { if (cache.dirty) rebuildCache(); return cache.guest; }
 
   function rebuildCache() {
-    var hives = {}, grow = {};
+    var hives = {}, grow = {}, tf = totemFields(), tl = totemCfg().levels;
+    var guardLv = function (p) { var z = territoryAtRaw(p.x, p.y), l = z && tf[z.id]; return l ? tl[l - 1] : null; };
     var gb = guestBonuses();
     var r = hiveRange();
     var sd = seasonDef(), flow = num(sd.flowMul, 1);
@@ -4865,6 +4885,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       var add = (boostMul('rate') - 1) + (gb.rate - 1);
       if (bonus && bonus.type === 'rate') add += bonus.value;
       if (bonus && bonus.type === 'winter' && (sd.id === 'spring' || sd.id === 'autumn')) add += bonus.value;
+      var gl = guardLv(p); if (gl) add += num(gl.honey, 0);
       var cap = Math.max(0.1, num(lv.cap, 5)) * (gb.cap + (bonus && bonus.type === 'cap' ? bonus.value : 0));
       var dom = null, best = 0, rates = {};
       Object.keys(bySort).forEach(function (so) {
@@ -4874,6 +4895,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       });
       hives[keys[i]] = { rate: sum, rates: rates, dom: dom, cap: cap, blooming: blooming, total: total };
     }
+    if (Object.keys(tf).length) keys.forEach(function (k) { if (tiles[k].kind !== 'plant') return; var g = guardLv(unkey(k)); if (g) grow[k] = (grow[k] || 0) + num(g.grow, 0); });
     cache.hives = hives; cache.grow = grow; cache.guest = gb; cache.dirty = false;
   }
   function hc(k) { if (cache.dirty) rebuildCache(); return cache.hives[k]; }
@@ -4992,7 +5014,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     S.stats.playSec += dt;
     if (advance(dt, 1, null)) changedPending = true;
     autoAcc += dt;
-    if (autoAcc >= 1) { autoAcc = 0; if (S.depot.jobs.length) depotArrivals(); autoStep(); }
+    if (autoAcc >= 1) { autoAcc = 0; if (S.depot.jobs.length) depotArrivals(); if (S.depot.rail.job) railArrival(); autoStep(); }
     changedAcc += dt;
     if (changedAcc >= 0.25) { changedAcc = 0; if (changedPending) changed('tick'); }
   }
@@ -5028,10 +5050,12 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     S.stats.playSec += sec;
     var ms = sec * 1000;
     S.depot.jobs.forEach(function (j) { j.start -= ms; });
+    if (S.depot.rail.job) S.depot.rail.job.start -= ms;
     if (S.hut.trip) S.hut.trip.start -= ms;
     Object.keys(S.hut.cd).forEach(function (k) { S.hut.cd[k] = Math.max(0, S.hut.cd[k] - ms); });
     var rate = S.res.coins - before; // монеты за уровни
     if (S.depot.jobs.length) depotArrivals();
+    if (S.depot.rail.job) railArrival();
     dirty(); refreshAbsolute();
     Object.keys(S.map.tiles).forEach(function (k) { var p = unkey(k); tileChanged(p.x, p.y); });
     if (S.cal.seasonIdx !== sid) { emit('season:changed', { id: seasonDef().id, idx: S.cal.seasonIdx, year: S.cal.year, silent: true }); }
@@ -5060,7 +5084,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   }
 
   /* ================= птицы и тотем-пугало ================= */
-  function totemCfg() { return D().totem || { cost: { coins: 1e6 }, reqLevel: 10, levels: [{ r: 3, ch: 1 }] }; }
+  function totemCfg() { return D().totem || { cost: { coins: 1e6 }, reqLevel: 10, levels: [{ grow: 0, honey: 0 }] }; }
   function buildTotem(x, y) {
     var c = canPlace(x, y, { kind: 'totem' }); if (!c.ok) return c;
     S.inv.totem -= 1; S.map.tiles[key(x, y)] = { kind: 'totem', lvl: 1 }; S.stats.built += 1;
@@ -5069,7 +5093,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   }
   function totemInfo(x, y) {
     var t = tileAt(x, y); if (!t || t.kind !== 'totem') return null;
-    var L = totemCfg().levels; return { lvl: t.lvl, max: L.length, def: L[t.lvl - 1], next: L[t.lvl] || null };
+    var L = totemCfg().levels, z = territoryAtRaw(x, y); return { field: z ? z.name : '', lvl: t.lvl, max: L.length, def: L[t.lvl - 1], next: L[t.lvl] || null };
   }
   function upgradeTotem(x, y) {
     var i = totemInfo(x, y); if (!i) return fail('Здесь нет пугала');
@@ -5079,15 +5103,17 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     addXp(xpCfg('upgrade')); dirty(); tileChanged(x, y); resChanged(); sfx('levelup'); fx('sparkle', x, y, i.next.name); changed('upgrade');
     return { ok: true, lvl: i.lvl + 1 };
   }
-  /** Вероятность, что птицу у клетки отпугнут: каждый тотем в радиусе действует отдельно */
-  function guardAt(x, y) {
-    var miss = 1, L = totemCfg().levels;
+  /** Лучшее пугало каждого поля: {id участка: уровень} */
+  function totemFields() {
+    var f = {};
     Object.keys(S.map.tiles).forEach(function (k) {
       var t = S.map.tiles[k]; if (t.kind !== 'totem') return;
-      var p = unkey(k), d = L[t.lvl - 1]; if (Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) <= d.r) miss *= 1 - d.ch;
+      var p = unkey(k), z = territoryAtRaw(p.x, p.y); if (z) f[z.id] = Math.max(f[z.id] || 0, t.lvl);
     });
-    return 1 - miss;
+    return f;
   }
+  /** Держит ли пугало поле, на котором лежит клетка: 1 или 0 */
+  function guardAt(x, y) { var z = territoryAtRaw(x, y); return z && totemFields()[z.id] ? 1 : 0; }
   /** Птица склевала цвет: клумба живая, уровень цел, но цветение начинается заново */
   function peckPlant(x, y) {
     var t = tileAt(x, y); if (!t || t.kind !== 'plant' || t.stage < 1) return fail('Клевать нечего');
@@ -5271,6 +5297,46 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     resChanged(); sfx('coin'); changed('depot');
     emit('depot:arrived', { coins: coins, count: done.length });
   }
+  /* ---------- железная дорога: история, поезд на весь мёд ---------- */
+  function railReady() { return S.depot.lvl >= depotCfg().levels.length; }
+  function railInfo() {
+    var r = S.depot.rail, info = depotInfo(), hive = 0;
+    Object.keys(S.map.tiles).forEach(function (k) { var t = S.map.tiles[k]; if (t.kind === 'hive' && !t.broken) hive += num(t.stored, 0); });
+    return { ready: railReady(), open: r.story >= 5, story: r.story, job: r.job, trips: r.trips, kg: r.kg, earned: r.earned, sec: num((depotCfg().rail || {}).sec, 1200), hive: hive,
+      goods: info.goods.filter(function (g) { return goodDef(g.id).kind === 'honey'; }).map(function (g) { return { id: g.id, name: g.name, color: g.color, stock: g.stock, price: g.price, mul: g.mul, bySeason: g.bySeason }; }) };
+  }
+  /** Следующий шаг истории: step — номер шага, который только что выполнен (1..5) */
+  function railStory(step) {
+    if (!railReady()) return fail('Сначала прокачай двор до уровня ' + depotCfg().levels.length);
+    if (step !== S.depot.rail.story + 1 || step > 5) return fail('Этот шаг уже позади');
+    S.depot.rail.story = step; if (step === 5) addXp(200); changed('rail');
+    return { ok: true, story: step };
+  }
+  /** items: {сорт: кг} или ничего — тогда весь мёд */
+  function railSend(items) {
+    var i = railInfo();
+    if (!i.open) return fail('Станция ещё не открыта');
+    if (i.job) return fail('Поезд в пути');
+    var load = {}, coins = 0, kg = 0;
+    i.goods.forEach(function (g) {
+      var q = items ? Math.floor(Math.max(0, Math.min(g.stock, num(items[g.id], 0))) * 10 + EPS) / 10 : g.stock;
+      if (q > 0) { load[g.id] = q; coins += q * g.price; kg += q; }
+    });
+    if (kg <= 0 || coins < 1) return fail('В вагонах пусто: собери мёд с ульев');
+    Object.keys(load).forEach(function (id) { S.res.honey[id] = Math.max(0, S.res.honey[id] - load[id]); if (S.res.honey[id] < 1e-4) S.res.honey[id] = 0; });
+    S.depot.rail.job = { start: now(), dur: i.sec * 1000, coins: Math.round(coins), items: load };
+    resChanged(); sfx('train'); changed('rail');
+    return { ok: true, coins: Math.round(coins), kg: kg };
+  }
+  function railArrival() {
+    var r = S.depot.rail, j = r.job; if (!j || now() < j.start + j.dur) return;
+    r.job = null; r.trips += 1; var kg = 0;
+    Object.keys(j.items).forEach(function (id) { kg += j.items[id]; track('sell_kg', j.items[id], id); });
+    r.kg += kg; r.earned += j.coins;
+    S.res.coins += j.coins; S.stats.coinsEarned += j.coins; S.stats.sold += kg; S.depot.earned += j.coins;
+    addXp(kg * xpCfg('sellPerKg'));
+    resChanged(); sfx('coin'); changed('rail'); emit('rail:arrived', { coins: j.coins, kg: kg });
+  }
   function upgradeDepot() {
     var n = depotCfg().levels[S.depot.lvl];
     if (!n) return fail('Двор уже лучший');
@@ -5363,6 +5429,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     }
     if (what.kind === 'totem') {
       if (num(totemCfg().reqLevel, 1) > S.player.level) return fail('Откроется на ' + totemCfg().reqLevel + ' уровне');
+      if (num(S.inv.totem, 0) >= 1 && totemFields()[b.territory.id]) return fail('На этом поле уже есть пугало: оно держит всё поле');
       return num(S.inv.totem, 0) >= 1 ? { ok: true } : fail('Сначала купи пугало в Лавке');
     }
     if (what.kind === 'plant') {
@@ -6001,7 +6068,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     plant: g(plant), build: g(build), upgrade: g(upgrade), upgradePlant: g(upgradePlant), collect: g(collect), collectAll: g(collectAll), remove: g(remove),
     unlockTerritory: g(unlockTerritory), buy: g(buy), buildTotem: g(buildTotem), totemInfo: g(totemInfo), upgradeTotem: g(upgradeTotem), guardAt: g(guardAt), peckPlant: g(peckPlant),
     loyalty: g(loyalty),
-    depotInfo: g(depotInfo), depotLoad: g(depotLoad), depotFill: g(depotFill), packCombs: g(packCombs), depotSend: g(depotSend), upgradeDepot: g(upgradeDepot),
+    depotInfo: g(depotInfo), railInfo: g(railInfo), railStory: g(railStory), railSend: g(railSend), depotLoad: g(depotLoad), depotFill: g(depotFill), packCombs: g(packCombs), depotSend: g(depotSend), upgradeDepot: g(upgradeDepot),
     setAuto: g(setAuto), setAutoAll: g(setAutoAll), setDepotAuto: g(setDepotAuto), autoStatus: g(autoStatus), lackReason: g(lackReason), redeem: g(redeem),
     hatch: g(hatch), hatchCost: g(hatchCost), hatchPick: g(hatchPick), mergeQueens: g(mergeQueens), bonusText: g(bonusText),
     skipTime: g(skipTime), giveSpeed: g(giveSpeed), grant: g(grant), breakHive: g(breakHive), repairHive: g(repairHive), changed: changed,
@@ -7109,7 +7176,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   // минимальный интервал повтора (сек) и максимум одновременных копий
   var LIMITS = {
     tap: [0.05, 2], plant: [0.08, 2], build: [0.2, 1], collect: [0.14, 3], coin: [0.09, 2],
-    bear: [0.6, 1], crow: [0.5, 1], fire: [0.18, 2], alarm: [0.8, 1], boom: [0.12, 2], honey: [0.2, 2], truck: [0.5, 1], levelup: [0.6, 1], hatch: [0.5, 1], rare: [0.6, 1], quiz_ok: [0.3, 1], quiz_bad: [0.3, 1],
+    bear: [0.6, 1], crow: [0.5, 1], fire: [0.18, 2], alarm: [0.8, 1], boom: [0.12, 2], honey: [0.2, 2], truck: [0.5, 1], train: [1.2, 1], bell: [0.6, 1], levelup: [0.6, 1], hatch: [0.5, 1], rare: [0.6, 1], quiz_ok: [0.3, 1], quiz_bad: [0.3, 1],
     season: [1.0, 1], error: [0.2, 1], ui_open: [0.08, 1], ui_close: [0.08, 1],
   };
   var ALIAS = { sell: 'coin', buy: 'coin', claim: 'coin', reward: 'coin', unlock: 'rare', upgrade: 'build',
@@ -7264,6 +7331,13 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     alarm: function (V, t) {
       for (var i = 0; i < 4; i++) tone(V, { type: 'square', f: i % 2 ? 620 : 860, t: t + i * 0.13, a: 0.008, d: 0.12, g: 0.1, lp: 2200 });
       noise(V, { t: t, a: 0.001, d: 0.12, g: 0.18, ft: 'highpass', f: 1800, q: 0.6 });
+    },
+    train: function (V, t) {
+      [[0, 0.5], [0.65, 1.15]].forEach(function (q) { [392, 466, 587].forEach(function (f) { tone(V, { type: 'triangle', f: f * 0.97, f2: f, glide: 0.1, t: t + q[0], a: 0.05, d: q[1], g: 0.075, lp: 2400 }); }); noise(V, { t: t + q[0], a: 0.05, d: q[1], g: 0.035, ft: 'bandpass', f: 2400, q: 0.8 }); });
+      for (var i = 0; i < 6; i++) noise(V, { t: t + 1.9 + i * (0.36 - i * 0.03), a: 0.015, d: 0.17, g: 0.13, ft: 'lowpass', f: 620, q: 0.8 });
+    },
+    bell: function (V, t) {
+      for (var i = 0; i < 3; i++) [523, 1108, 1568].forEach(function (f, k) { tone(V, { type: 'sine', f: f, t: t + i * 0.55, a: 0.004, d: 1.1 - k * 0.3, g: 0.15 / (k + 1), lp: 5000 }); });
     },
     truck: function (V, t) {
       tone(V, { type: 'sawtooth', f: 62, f2: 96, glide: 0.8, t: t, a: 0.08, d: 0.95, g: 0.13, lp: 420 });
@@ -9633,6 +9707,10 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       if((((point.x-hu.x)/95)**2+((point.y-hu.y+20)/60)**2<1)||(Math.abs(point.x-hp.x)<20&&point.y<hp.y+8&&point.y>hp.y-60)||
         (Math.abs(sx-hutPin.x)<69&&Math.abs(sy-hutPin.y)<24)){PL.hut.open();return;}
     }
+    if(!placing && PL.station){
+      var ra=PL.stationArt.AT,rx=point.x-ra.x,ry=point.y-ra.y;
+      if((Math.abs(rx)<100&&ry-rx/2<34&&ry-rx/2>-62)||(Math.abs(sx-railPin.x)<76&&Math.abs(sy-railPin.y)<24)){PL.station.open();return;}
+    }
     if(!placing && PL.depot){
       var da=PL.depotArt.AT;
       if((((point.x-da.x-8)/98)**2+((point.y-da.y-4)/68)**2<1)||(((point.x-da.x-38)/104)**2+((point.y-da.y-92)/62)**2<1)||(Math.abs(sx-depotPin.x)<69&&Math.abs(sy-depotPin.y)<24)){PL.depot.open();return;}
@@ -10133,8 +10211,25 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   var depotPin={x:-500,y:-500};
   function depotNear(){var a=PL.depotArt&&PL.depotArt.AT;return a&&Math.abs(cam.x-a.x-60)<=vw/(2*cam.z)+300&&Math.abs(cam.y-a.y-40)<=vh/(2*cam.z)+240}
   function depotDraw(fn){if(!depotNear()||!gstate().depot)return;var a=PL.depotArt.AT;ctx.save();ctx.translate(a.x,a.y);fn(PL.depotArt);ctx.restore()}
-  function paintDepot(){depotDraw(function(A){A.ground(ctx,P);var d=gstate().depot;A.lot(ctx,P,PL.data.depot.levels[d.lvl-1].trucks);A.sign(ctx)})}
+  function paintDepot(){paintRail();depotDraw(function(A){A.ground(ctx,P);var d=gstate().depot;A.lot(ctx,P,PL.data.depot.levels[d.lvl-1].trucks);A.sign(ctx)})}
   function depotSprite(){depotDraw(function(A){var d=gstate().depot;A.building(ctx,P,time);A.trucks(ctx,d,PL.data.depot.levels[d.lvl-1].trucks,time,Date.now(),236,P);A.thicket(ctx,P,time,238,function(x,y,k,z){woodlandTree(ctx,x,y,P,k,z)})})}
+  /* ---------- Станция ---------- */
+  var railPin={x:-500,y:-500};
+  function railDraw(fn){var a=PL.stationArt&&PL.stationArt.AT;if(!a||!gstate().depot||!gstate().depot.rail||Math.abs(cam.x-a.x-60)>vw/(2*cam.z)+420||Math.abs(cam.y-a.y-40)>vh/(2*cam.z)+280)return;ctx.save();ctx.translate(a.x,a.y);fn(PL.stationArt,gstate().depot.rail);ctx.restore()}
+  function paintRail(){railDraw(function(A,r){A.ground(ctx,P,r.story)})}
+  function railSprite(){railDraw(function(A,r){A.scene(ctx,P,time,Date.now(),{story:r.story,job:r.job});A.thicket(ctx,A.FAR,function(x,y,k,z){woodlandTree(ctx,x,y,P,k,z)})})}
+  R.visitStation=function(){var a=PL.stationArt.AT;hutFocus(a.x+10,a.y+6)};
+  function railLabel(){
+    var s=gstate();if(!PL.stationArt||!s.depot||!s.depot.rail)return;
+    var a=PL.stationArt.AT;worldToScreen(a.x-34,a.y+50,railPin);var x=railPin.x,y=railPin.y;if(x<-90||x>vw+90||y<-25||y>vh+25)return;
+    var r=s.depot.rail,ready=s.depot.lvl>=PL.data.depot.levels.length,isOpen=r.story>=5,sub='Загрузить поезд  ›';
+    if(r.job){var left=Math.max(0,Math.ceil((r.job.start+r.job.dur-Date.now())/1000));sub='Поезд в пути '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')}
+    else if(!isOpen)sub=ready?'Что там, хозяин?  ›':'После '+PL.data.depot.levels.length+' ур. двора';
+    ctx.save();ctx.translate(x,y);ctx.beginPath();ctx.roundRect(-76,-21,152,42,11);ctx.fillStyle=isOpen?'#214f35':ready?'#7a3a16':'#5f5442';ctx.fill();ctx.strokeStyle='#f6cc81';ctx.lineWidth=2;ctx.stroke();
+    ctx.textAlign='center';ctx.fillStyle='#fff8e6';ctx.font='800 14px Nunito,sans-serif';ctx.fillText(isOpen?'Станция Плетнёво':'Старый полустанок',0,-3);ctx.fillStyle='#ffda92';ctx.font='800 12px Nunito,sans-serif';ctx.fillText(sub,0,13);
+    if(ready&&!isOpen){ctx.fillStyle='#e2463c';ctx.beginPath();ctx.arc(74,-20,9+Math.sin(time*5),0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 13px Nunito,sans-serif';ctx.fillText('!',74,-15.5)}
+    ctx.restore();
+  }
   R.palette=function(){return P||S.blendPal(season,season,1)};
   R.visitDepot=function(){var a=PL.depotArt.AT;hutFocus(a.x+34,a.y+44);PL.bus.emit('toast',{type:'info',text:gstate().player.level<PL.data.depot.unlock?'Медовый двор откроется на '+PL.data.depot.unlock+'-м уровне пасечника':'Нажми на склад или парковку: мёд и рыбу продаём отсюда'});};
   function depotLabel(){
@@ -10387,10 +10482,10 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     S.ellipse(ctx,cx-6,cy+10,8,3,'rgba(233,160,30,.85)');
     var y=cy-52+Math.sin(time*3)*2;S.circle(ctx,cx,y,9.5,'#fff8e6');S.circle(ctx,cx,y,8,'#b13632');ctx.fillStyle='#fff';ctx.font='800 12px Nunito,sans-serif';ctx.textAlign='center';ctx.fillText('!',cx,y+4.3);ctx.restore();
   }
-  /** клетки под защитой пугала */
-  function guardZone(x, y, l) {
-    var r = data().totem.levels[l - 1].r, x0 = Math.max(0, x - r), y0 = Math.max(0, y - r), x1 = Math.min(W, x + r + 1), y1 = Math.min(H, y + r + 1);
-    ctx.save(); terrPath({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }); ctx.globalAlpha = .16; ctx.fillStyle = '#ffd35a'; ctx.fill(); ctx.globalAlpha = .9; ctx.setLineDash([8, 6]); ctx.lineWidth = 2; ctx.strokeStyle = '#fff3c4'; ctx.stroke(); ctx.restore();
+  /** поле под защитой пугала */
+  function guardZone(x, y) {
+    var z = (data().territories || []).find(function (t) { var r = t.rect; return x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h; }); if (!z) return;
+    ctx.save(); terrPath(z.rect); ctx.globalAlpha = .16; ctx.fillStyle = '#ffd35a'; ctx.fill(); ctx.globalAlpha = .9; ctx.setLineDash([8, 6]); ctx.lineWidth = 2; ctx.strokeStyle = '#fff3c4'; ctx.stroke(); ctx.restore();
   }
   function drawEntry(e, tiles, plants) {
     var cx = e.cx, cy = e.cy;
@@ -10546,7 +10641,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     ctx.strokeStyle = ok ? 'rgba(255,250,225,0.95)' : 'rgba(217,83,79,0.9)';
     ctx.stroke();
     ctx.globalAlpha = ok ? 0.72 : 0.4;
-    if (placing.kind === 'totem' || placing.kind === 'move' && placing.tile.kind === 'totem') { guardZone(x, y, placing.tile ? placing.tile.lvl : 1); PL.birds.totem(ctx, cx, cy, placing.tile ? placing.tile.lvl : 1, time); }
+    if (placing.kind === 'totem' || placing.kind === 'move' && placing.tile.kind === 'totem') { guardZone(x, y); PL.birds.totem(ctx, cx, cy, placing.tile ? placing.tile.lvl : 1, time); }
     else if (placing.kind === 'move' && placing.tile.kind === 'hive') S.drawHive(ctx, cx, cy, hiveLook(placing.tile), P, time, true);
     else if (placing.kind === 'move') { var md = plants[placing.tile.id]; drawPlantLevel(cx, cy, md, placing.tile, true, .3); }
     else if (placing.kind === 'hive') S.drawHive(ctx, cx, cy, hiveLook({ lvl: 1 }), P, time, true);
@@ -10590,7 +10685,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     var extras=[];
     if(PL.hut&&st&&st.hut){
       var hy=PL.hut.HUT.y;extras.push({y:hy+14,f:hutSprite},{y:hy+42,f:hutFenceFront});
-      if(PL.depotArt&&st.depot)extras.push({y:PL.depotArt.AT.y+20,f:depotSprite});
+      if(PL.depotArt&&st.depot)extras.push({y:PL.stationArt.AT.y+10,f:railSprite},{y:PL.depotArt.AT.y+20,f:depotSprite});
       extras.sort(function(a,b){return a.y-b.y});
     }
     var ej=0;
@@ -10643,6 +10738,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     if (P.light && P.light.indexOf(',0)') < 0) { ctx.fillStyle = P.light; ctx.fillRect(0, 0, vw, vh); }
     t0 = pm('bubbles', t0);
     drawSigns();
+    railLabel();
     fishLabel();
     lakeLabel();
     flightLabel();
@@ -11025,7 +11121,186 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     const list=[];for(let i=0;i<13;i++){const h=S().hash;list.push([far+(i%3)*13-4,-34+i*8+h(i,91)*5,.95+h(i,92)*.5,i])}
     list.sort((a,b)=>a[0]+a[1]-b[0]-b[1]).forEach(([u,v,k,i])=>tree(X(u,v),Y(u,v),S().hash(i,93),k));
   }
+  PL.isoKit={X,Y,face,box,onLeft,onRight,hexa,el,crate,jar,lamp,porter,quad,along,cl,ease};
   PL.depotArt={AT,ground,thicket,building,trucks,truck,sign,place,PARK,lot};
+})();
+
+;
+/* Станция «Плетнёво»: заброшенный полустанок, починка по шагам истории и паровоз с вагонами мёда.
+   Координаты те же, что у Медового двора: u вдоль рельсов (вправо-вниз), v к зрителю (влево-вниз), z вверх. */
+(()=>{
+  'use strict';
+  const PL=window.PL,TAU=Math.PI*2,{X,Y,face,box,onLeft,onRight,hexa,el,crate,jar,lamp,porter,quad,cl,ease}=PL.isoKit,S=()=>PL.render._spr;
+  const AT={x:640,y:500},TV=12,U0=-122,FAR=330,HIDE=430;
+  const ln=(c,u,v,a,b,z)=>{c.beginPath();c.moveTo(X(u,v),Y(u,v,z||0));c.lineTo(X(a,b),Y(a,b,z||0));c.stroke()};
+
+  /* Поляна, насыпь, шпалы и рельсы. s: шаг истории 0..5, logs: сколько брёвен ещё лежит */
+  function ground(c,P,s,far){
+    const snow=P.snow>.5,h=S().hash,end=far||FAR,old=s<2;
+    c.save();c.lineCap='round';c.lineJoin='round';
+    // тропа от Медового двора огибает тупик и выходит к перрону
+    const path=()=>{c.beginPath();if(far){c.moveTo(-250,190);c.quadraticCurveTo(-160,130,-168,66)}else c.moveTo(-168,66);c.bezierCurveTo(-190,20,-176,-52,-96,-58);c.bezierCurveTo(-60,-60,-48,-36,-14,-22)};
+    for(const [w,tone] of [[34,P.forest],[24,P.grassLip],[15,P.pathEdge],[11,P.path]]){path();c.lineWidth=w;c.strokeStyle=tone;c.stroke()}
+    for(const [w,tone] of [[60,P.forest],[46,P.grassLip]]){c.strokeStyle=tone;c.lineWidth=w;ln(c,U0,TV,end,TV)}
+    for(const [w,tone] of [[122,P.forest],[106,P.grassLip]]){c.strokeStyle=tone;c.lineWidth=w;ln(c,-78,-8,96,-8)}
+    path();c.lineWidth=11;c.strokeStyle=P.path;c.stroke();
+    // балласт
+    face(c,quad(U0-4,TV-11,end,TV+11,0),old?(snow?'#cfd8dd':'#7f8a5c'):snow?'#c4ced5':'#a69c8c');
+    for(let i=0;i<170;i++){const u=U0+h(i,801)*(end-U0),v=TV-10+h(i,802)*20;el(c,X(u,v),Y(u,v),1.3,.8,h(i,803)>.5?'rgba(255,255,255,.22)':'rgba(40,32,24,.2)')}
+    // шпалы: на старой ветке часть сгнила
+    for(let u=U0+4,i=0;u<end;u+=8.5,i++){if(old&&h(i,810)<.16)continue;const k=old?(h(i,811)-.5)*2.4:0;face(c,[[u,TV-9.5+k,.6],[u+3.6,TV-9.5-k,.6],[u+3.6,TV+9.5-k,.6],[u,TV+9.5+k,.6]],old?'#6b5a42':'#6b4a2c')}
+    for(const v of [TV-6,TV+6]){c.lineWidth=3;c.strokeStyle='rgba(40,28,18,.4)';ln(c,U0,v,end,v,1);c.lineWidth=2;c.strokeStyle=old?'#9a5b36':'#8b959c';ln(c,U0,v,end,v,2.4);if(!old){c.lineWidth=.8;c.strokeStyle='#e9f1f5';ln(c,U0,v,end,v,3.1)}}
+    if(old&&!snow)for(let i=0;i<46;i++){const u=U0+h(i,821)*(end-U0-30),v=TV-12+h(i,822)*24;tuft(c,u,v,.8+h(i,823)*.8,h(i,824))}
+    if(!snow)for(let i=0;i<20;i++){const u=-70+h(i,831)*160,v=30+h(i,832)*10;el(c,X(u,v),Y(u,v),1.6,1.4,['#fff6ea','#f2c33a','#8f7de0','#e86ea8'][i%4])}
+    c.restore();
+  }
+  function tuft(c,u,v,k,r){const x=X(u,v),y=Y(u,v);c.strokeStyle=r>.5?'#4f7d35':'#6a9a45';c.lineWidth=1.3;c.lineCap='round';c.beginPath();for(const d of [-3,-1,1,3]){c.moveTo(x+d*.5,y);c.quadraticCurveTo(x+d*.7,y-4*k,x+d*1.3*k,y-7*k-(d&1))}c.stroke()}
+
+  /* Тупиковый упор */
+  function buffer(c){
+    const u=U0;box(c,u-3,TV-9,0,u+2,TV+9,4,'#7a5a3a','#5c4128','#4d3620');
+    for(const v of [TV-6,TV+6])box(c,u-1.5,v-1.5,0,u+1.5,v+1.5,14,'#7a5a3a','#5c4128','#4d3620');
+    box(c,u-1,TV-10,9,u+3,TV+10,14,'#ece3d2','#d8412f','#c0341f');
+    face(c,[[u+3.1,TV-4,9],[u+3.1,TV+4,9],[u+3.1,TV+4,14],[u+3.1,TV-4,14]],'#fff3df');
+  }
+  /* Вокзал: 0 — заколочен, 1 — отремонтирован */
+  function house(c,P,fixed,lit,t){
+    const snow=P.snow>.5,u0=-46,u1=26,v0=-56,v1=-28,H=31,vm=(v0+v1)/2,R=52,wall=fixed?['#e9c98d','#cfa463']:['#a99a80','#8b7d66'];
+    c.save();c.lineJoin='round';c.lineCap='round';
+    el(c,X(-10,-34),Y(-10,-34)+4,58,24,'rgba(40,28,12,.2)');
+    box(c,u0-1,v0-1,0,u1+1,v1+1,8,null,'#9c9488','#7e776c');
+    box(c,u0,v0,8,u1,v1,H,null,wall[0],wall[1]);face(c,[[u1,v0,H],[u1,v1,H],[u1,vm,R]],wall[1]);
+    c.lineWidth=.6;c.strokeStyle='rgba(84,50,20,.34)';for(let z=12;z<H;z+=4){ln(c,u0,v1,u1,v1,z);ln(c,u1,v0,u1,v1,z)}
+    c.lineWidth=2.4;c.strokeStyle=fixed?'#fff3d8':'#75664f';for(const [u,v] of [[u0,v1],[u1,v1],[u1,v0]]){c.beginPath();c.moveTo(X(u,v),Y(u,v,8));c.lineTo(X(u,v),Y(u,v,H));c.stroke()}
+    const glass=lit?'#ffd985':snow?'#b9d3df':'#8fc4d6';
+    const win=(u,w)=>onLeft(c,u,v1,28,()=>{c.fillStyle=fixed?'#fff3d8':'#6d5f4a';c.fillRect(-1.6,-1.6,w+3.2,14.2);if(fixed){c.fillStyle=glass;c.fillRect(0,0,w,11);c.fillStyle='#fff3d8';c.fillRect(w/2-.6,0,1.2,11);c.fillRect(0,4.500,w,1.2);c.fillStyle='#4f7a3c';c.fillRect(-4.800,-1,3,12.600);c.fillRect(w+1.800,-1,3,12.600)}else{c.fillStyle='#2b2620';c.fillRect(0,0,w,11);c.strokeStyle='#a08a66';c.lineWidth=2.600;c.beginPath();c.moveTo(-2,1);c.lineTo(w+2,10);c.moveTo(-2,10);c.lineTo(w+2,1.500);c.stroke()}});
+    win(-40,9);win(10,9);
+    // дверь
+    onLeft(c,-19,v1,28,()=>{c.fillStyle=fixed?'#7c3f22':'#5d4c37';c.fillRect(0,0,12,20);c.strokeStyle='rgba(255,240,200,.4)';c.lineWidth=.8;c.strokeRect(1.8,2,8.400,7);c.strokeRect(1.8,11,8.400,7);if(!fixed){c.strokeStyle='#a08a66';c.lineWidth=2.600;c.beginPath();c.moveTo(-2,7);c.lineTo(14,9);c.moveTo(-2,14);c.lineTo(14,12);c.stroke()}else el(c,9.500,10.500,.9,.9,'#ffcf5a')});
+    // крыша
+    const o=6,roof=snow?'#eef4f8':fixed?'#3f7a52':'#6f6552',back=snow?'#d5e0e8':fixed?'#2f5d3e':'#544b3c';
+    face(c,[[u0-o,v0-4,H-3],[u1+o,v0-4,H-3],[u1+o,vm,R+2],[u0-o,vm,R+2]],back);
+    face(c,[[u0-o,v1+7,H-5],[u1+o,v1+7,H-5],[u1+o,vm,R+2],[u0-o,vm,R+2]],roof);
+    c.strokeStyle=snow?'rgba(150,175,195,.5)':'rgba(20,30,20,.3)';c.lineWidth=.8;for(let u=u0-o+6;u<u1+o;u+=7){c.beginPath();c.moveTo(X(u,v1+7),Y(u,v1+7,H-5));c.lineTo(X(u,vm),Y(u,vm,R+2));c.stroke()}
+    if(!fixed){const hole=(u,k,r)=>{const v=v1+7+(vm-v1-7)*k,z=H-5+(R+7-H)*k;c.fillStyle='#231d15';c.beginPath();for(let i=0;i<7;i++){const a=i/7*TAU,q=r*(.7+S().hash(i,u+90)*.6);c.lineTo(X(u,v)+Math.cos(a)*q,Y(u,v,z)+Math.sin(a)*q*.7)}c.closePath();c.fill()};hole(-24,.45,8);hole(12,.6,6)}
+    c.strokeStyle=fixed?'#fff3d8':'#7d6f58';c.lineWidth=2.2;c.beginPath();c.moveTo(X(u1+o,v1+7),Y(u1+o,v1+7,H-5));c.lineTo(X(u1+o,vm),Y(u1+o,vm,R+2));c.lineTo(X(u1+o,v0-4),Y(u1+o,v0-4,H-3));c.stroke();
+    // вывеска
+    onLeft(c,-33,v1+8,H+9,()=>{if(!fixed)c.rotate(.09);c.fillStyle=fixed?'#214f35':'#5f5442';c.beginPath();c.roundRect(-3,-3,48,13,2.5);c.fill();c.strokeStyle=fixed?'#ffe3a0':'#83765f';c.lineWidth=1;c.stroke();c.fillStyle=fixed?'#ffeec2':'#a89a80';c.font='800 8px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(fixed?'ПЛЕТНЁВО':'ПЛЕТН ВО',21,3.800)});
+    // часы на фронтоне
+    onRight(c,u1+.3,vm,41,()=>{el(c,0,0,5.600,5.600,fixed?'#7a4d25':'#5a5040');el(c,0,0,4.400,4.400,fixed?'#fffaf0':'#b3a88f');if(fixed){const a=Date.now()/6e4;c.strokeStyle='#33251a';c.lineWidth=1;c.beginPath();c.moveTo(0,0);c.lineTo(Math.sin(a*TAU/60)*3.400,-Math.cos(a*TAU/60)*3.400);c.moveTo(0,0);c.lineTo(Math.sin(a*TAU/720)*2.200,-Math.cos(a*TAU/720)*2.200);c.stroke()}});
+    if(fixed){const x=X(-30,vm-4),y=Y(-30,vm-4,R-2);box(c,-34,vm-8,R-8,-27,vm-2,R+9,'#b9604a','#a04c38','#86402e');for(let i=0;i<4;i++){const k=(t*.3+i/4)%1;c.globalAlpha=(1-k)*.34;el(c,x+Math.sin(k*5+i)*4+k*7,y-14-k*26,3+k*7,2.5+k*5,'#f3efe6')}c.globalAlpha=1}
+    c.restore();
+  }
+  function platform(c,P,fixed){
+    const a=-92,b=98,top=fixed?(P.snow>.5?'#e6edf1':'#d9c3a0'):'#9a9280';
+    box(c,a,-27,0,b,-1,6,top,fixed?'#a89a86':'#7d7566',fixed?'#8f826f':'#6b6456');
+    c.lineWidth=.7;c.strokeStyle='rgba(80,56,28,.28)';for(let u=a+8;u<b;u+=8)ln(c,u,-27,u,-1,6);
+    if(fixed){c.strokeStyle='#ffd45c';c.lineWidth=2.2;ln(c,a+1,-3.500,b-1,-3.500,6.2)}
+    else for(let i=0;i<9;i++)tuftAt(c,a+12+i*20,-4-(i*7)%16);
+  }
+  function tuftAt(c,u,v){c.save();c.translate(0,-6);tuft(c,u,v,.8,(u*7%10)/10+.1);c.restore()}
+  function semaphore(c,up,t){
+    const u=116,v=-6,x=X(u,v),y=Y(u,v);el(c,x,y,5,2.2,'rgba(30,20,10,.28)');c.fillStyle='#e9e2d2';c.fillRect(x-1.5,y-50,3,50);c.fillStyle='#33302c';c.fillRect(x-3,y-4,6,4);
+    c.save();c.translate(x,y-46);c.rotate(up?-.75:.18);c.fillStyle='#d8412f';c.fillRect(0,-3,22,6);c.fillStyle='#fff';c.fillRect(14,-3,4,6);c.restore();
+    el(c,x-5,y-43,3.2,3.2,'#26231f');el(c,x-5,y-43,2.200,2.200,up?'#56d364':Math.sin(t*4)>-.3?'#ff5a3c':'#7d2a1c');
+  }
+  function bell(c,ring,t){
+    const x=X(40,-24),y=Y(40,-24,6);c.fillStyle='#6e4528';c.fillRect(x-1.300,y-28,2.600,28);c.fillRect(x-1,y-28,12,2.200);c.save();c.translate(x+8.500,y-26);c.rotate(ring?Math.sin(t*22)*.5:Math.sin(t*1.3)*.04);c.fillStyle='#e0a62c';c.beginPath();c.moveTo(-2,0);c.quadraticCurveTo(-3,6,-5.200,9);c.lineTo(5.200,9);c.quadraticCurveTo(3,6,2,0);c.closePath();c.fill();c.fillStyle='rgba(255,255,255,.5)';c.fillRect(-2.400,2,1.200,5);el(c,0,10,1.600,1.600,'#7a4d12');c.restore();
+  }
+  const LOGS=[[-58,-7],[8,9],[62,-9]];
+  function log(c,[u,k],i){
+    c.save();c.translate(X(u,TV),Y(u,TV,3));c.rotate(-.5+k*.035);c.fillStyle='rgba(30,20,10,.3)';c.beginPath();c.ellipse(0,6,31,5,0,0,TAU);c.fill();
+    c.fillStyle='#7b5632';c.beginPath();c.roundRect(-30,-6,58,12,5);c.fill();c.fillStyle='#96703f';c.fillRect(-27,-4.500,52,3);c.fillStyle='#d6b27c';c.beginPath();c.ellipse(28,0,3.600,6,0,0,TAU);c.fill();c.strokeStyle='#8a6334';c.lineWidth=.9;c.beginPath();c.ellipse(28,0,1.800,3.400,0,0,TAU);c.stroke();
+    c.fillStyle='#5f8a3e';c.beginPath();c.ellipse(-12,-5.500,9,2.800,0,0,TAU);c.fill();c.strokeStyle='#5b3e22';c.lineWidth=2.400;c.beginPath();c.moveTo(6,-5);c.lineTo(11,-14);c.stroke();c.fillStyle='#fff';c.font='800 11px Nunito,sans-serif';c.restore();
+  }
+
+  /* ---------- поезд ---------- */
+  function wheels(c,list,r,roll){for(const u of list)onLeft(c,u,TV+7.4,r+2.4,()=>{el(c,0,0,r,r,'#26221f');el(c,0,0,r*.78,r*.78,'#b8392a');el(c,0,0,r*.3,r*.3,'#f0d9a8');c.strokeStyle='#f0d9a8';c.lineWidth=.9;for(let i=0;i<3;i++){const a=roll/r+i*TAU/6;c.beginPath();c.moveTo(Math.cos(a)*r*.7,Math.sin(a)*r*.7);c.lineTo(-Math.cos(a)*r*.7,-Math.sin(a)*r*.7);c.stroke()}})}
+  // цилиндр вдоль рельсов
+  function tube(c,a,b,z,r,stops,cap){
+    const x0=X(a,TV),y0=Y(a,TV,z),x1=X(b,TV),y1=Y(b,TV,z),nx=-.447,ny=.894,R=r*1.02;
+    const g=c.createLinearGradient(x0-nx*R,y0-ny*R,x0+nx*R,y0+ny*R);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));
+    onRight(c,a,TV,z,()=>el(c,0,0,r,r,stops[stops.length-1]));
+    c.strokeStyle=g;c.lineWidth=R*2;c.lineCap='butt';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+    onRight(c,b,TV,z,()=>{el(c,0,0,r,r,cap[0]);el(c,0,0,r*.78,r*.78,cap[1])});
+  }
+  function loco(c,u,roll,t,go){
+    const b=Math.sin(roll*.16)*(go?.4:0);
+    face(c,quad(u-26,TV-9,u+28,TV+10,1),'rgba(30,20,10,.3)');
+    c.save();c.translate(0,b);
+    box(c,u-26,TV-7,6,u+25,TV+7,10,'#4a3a30','#b8392a','#8f2b1f');
+    // котёл
+    tube(c,u-8,u+22,19,8.6,['#8fc08a','#5a9a62','#2f6b43','#1f4a30'],['#26352b','#3b5143']);
+    c.strokeStyle='#ffd45c';c.lineWidth=1.500;for(const q of [u-4,u+6,u+16])onRight(c,q,TV,19,()=>{c.beginPath();c.arc(0,0,8.700,Math.PI*.42,Math.PI*1.5);c.stroke()});
+    // сухопарник и труба
+    const d=X(u+3,TV),e=Y(u+3,TV,27);c.fillStyle='#e0a62c';c.beginPath();c.moveTo(d-4.500,e+1);c.quadraticCurveTo(d-4.500,e-7,d,e-7);c.quadraticCurveTo(d+4.500,e-7,d+4.500,e+1);c.closePath();c.fill();c.fillStyle='rgba(255,255,255,.5)';c.fillRect(d-2.600,e-4,1.400,4);
+    const px=X(u+15,TV),py=Y(u+15,TV,26);c.fillStyle='#2b2a29';c.beginPath();c.moveTo(px-3,py+1);c.lineTo(px-3,py-9);c.lineTo(px-5.500,py-15);c.lineTo(px+5.500,py-15);c.lineTo(px+3,py-9);c.lineTo(px+3,py+1);c.closePath();c.fill();el(c,px,py-15,5.500,2,'#4b4845');c.fillStyle='#b8392a';c.fillRect(px-5.600,py-15,11.200,2.200);
+    // будка
+    box(c,u-26,TV-8,10,u-8,TV+8,31,null,'#3f8a58','#2f6b43');
+    onLeft(c,u-23,TV+8,28,()=>{c.fillStyle='#ffd985';c.fillRect(0,0,11,8);c.strokeStyle='#ffd45c';c.lineWidth=1.2;c.strokeRect(0,0,11,8);c.fillStyle='#e9b98e';c.beginPath();c.arc(6,4.500,2.600,0,TAU);c.fill();c.fillStyle='#2c4a6b';c.fillRect(3.200,.8,5.600,2);c.fillRect(3.400,6.600,5.400,1.400);c.fillStyle='#ffd45c';c.font='800 5.500px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('П-21',5.500,13)});
+    box(c,u-29,TV-10,31,u-5,TV+10,33.500,'#4a5058','#2f3338','#25282c');
+    // передний фонарь и отбойник
+    onRight(c,u+22.500,TV,30,()=>{});const fx=X(u+23,TV),fy=Y(u+23,TV,28.500);el(c,fx,fy,3.600,3.600,'#c98a1c');el(c,fx,fy,2.500,2.500,'#fff6c9');
+    if(go){const g=c.createLinearGradient(fx,fy,fx+46,fy+26);g.addColorStop(0,'rgba(255,240,170,.6)');g.addColorStop(1,'rgba(255,240,170,0)');c.fillStyle=g;c.beginPath();c.moveTo(fx,fy);c.lineTo(fx+50,fy+14);c.lineTo(fx+36,fy+34);c.closePath();c.fill()}
+    face(c,[[u+25,TV-7,8],[u+25,TV+7,8],[u+31,TV+4,1.500],[u+31,TV-4,1.500]],'#d8412f','#7d2317');
+    for(const v of [TV-5,TV+5]){const x=X(u+27,v),y=Y(u+27,v,8.500);el(c,x,y,2.200,2.600,'#e9e2d2')}
+    c.restore();
+    wheels(c,[u-18,u-3,u+10],5.400,roll);wheels(c,[u+21],3.600,roll);
+    c.strokeStyle='#d9dee1';c.lineWidth=1.900;c.save();const a=roll/5.4,ox=Math.cos(a)*2.600,oy=Math.sin(a)*2.600;c.translate(ox,oy);ln(c,u-18,TV+8.500,u+10,TV+8.500,7.800);c.restore();
+  }
+  function smoke(c,u,t,go){const px=X(u+15,TV),py=Y(u+15,TV,42);for(let i=0;i<(go?8:4);i++){const k=(t*(go?.8:.35)+i/(go?8:4))%1;c.globalAlpha=(1-k)*(go?.62:.35);el(c,px-k*(go?34:-6)+Math.sin(i*3+k*5)*3,py-k*(go?34:28),4+k*12,3.500+k*9,'#f6f3ec')}c.globalAlpha=1;
+    if(go)for(let i=0;i<4;i++){const k=(t*1.7+i/4)%1;c.globalAlpha=(1-k)*.5;el(c,X(u+16,TV+12+k*12),Y(u+16,TV+12+k*12,3),3+k*6,2+k*4,'#ffffff')}c.globalAlpha=1}
+  function wagon(c,kind,u,roll,full,snow){
+    face(c,quad(u-24,TV-9,u+25,TV+10,1),'rgba(30,20,10,.3)');
+    c.strokeStyle='#3b2f26';c.lineWidth=2.600;ln(c,u+22,TV,u+30,TV,8);
+    box(c,u-23,TV-8,7,u+23,TV+8,10,'#5b4534','#4a382b','#3b2c22');
+    if(kind==='box'){
+      box(c,u-22,TV-8.500,10,u+22,TV+8.500,30,null,'#d9812f','#b5661f');
+      onLeft(c,u-20,TV+8.500,28,()=>{c.strokeStyle='rgba(90,40,8,.35)';c.lineWidth=.8;for(let i=4;i<40;i+=5){c.beginPath();c.moveTo(i,0);c.lineTo(i,17);c.stroke()}c.fillStyle='#fff1cf';c.beginPath();c.roundRect(4,2.500,32,12,2);c.fill();hexa(c,11,8.500,4.600,'#f2a922','#a8640f');c.fillStyle='#7a430c';c.font='800 9.500px Nunito,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText('МЁД',17,9)});
+      box(c,u-24,TV-10.500,30,u+24,TV+10.500,32.500,snow?'#f3f8fb':'#5f6a70',snow?'#dbe6ec':'#454e53','#394145');
+    }else if(kind==='tank'){
+      tube(c,u-20,u+20,19.500,9.300,['#ffe9a4','#ffc93f','#e79a18','#a9650c'],['#a9650c','#e8a225']);
+      onLeft(c,u-12,TV+8,23.500,()=>{c.fillStyle='#6d3c08';c.font='800 9px Nunito,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText('МЁД',2,3)});
+      const x=X(u,TV),y=Y(u,TV,28);c.fillStyle='#8a5a12';c.fillRect(x-4.500,y-5,9,5);el(c,x,y-5,4.500,1.800,'#e9b33c');
+    }else{
+      box(c,u-22,TV-8.500,10,u+22,TV+8.500,12,'#7b5632','#6a9a45','#4b7a34');
+      if(full){for(const q of [u-15,u-4,u+7])for(const v of [TV-4,TV+4])crate(c,q,v,12,9);for(const q of [u+16,u+19])for(const v of [TV-4,TV+4])jar(c,X(q,v),Y(q,v,12),.9)}
+      face(c,[[u-22,TV+8.500,10],[u+22,TV+8.500,10],[u+22,TV+8.500,17],[u-22,TV+8.500,17]],'#6a9a45');face(c,[[u+22,TV-8.500,10],[u+22,TV+8.500,10],[u+22,TV+8.500,17],[u+22,TV-8.500,17]],'#4b7a34');
+      c.strokeStyle='#9ccc6a';c.lineWidth=1.300;ln(c,u-22,TV+8.500,u+22,TV+8.500,17);ln(c,u+22,TV+8.500,u+22,TV-8.500,17);
+    }
+    wheels(c,[u-15,u+15],4,roll);
+  }
+  /* Где поезд: стоит, разгоняется, в пути, подаётся задним ходом */
+  function pos(job,now){
+    if(!job)return {off:0,go:false,here:true};
+    const e=now-job.start,left=job.dur-e,A=job.A||Math.min(16000,job.dur*.4),L=Math.min(3000,A*.2);
+    if(left<=0)return {off:0,go:false,here:true};
+    if(e<L)return {off:0,go:false,here:true,wait:true};
+    if(e<A){const k=(e-L)/(A-L);return {off:HIDE*k*k,go:true,here:true}}
+    if(left<A){const k=left/A;return {off:HIDE*k*k,go:true,here:true,back:true}}
+    return {here:false};
+  }
+  function train(c,job,t,now,far,snow,full){
+    const q=pos(job,now);if(!q.here)return;
+    const o=q.off,end=(far||FAR)-24,list=[['open',-86],['tank',-34],['box',18],['loco',72]];
+    for(const [k,u] of list){const p=u+o,a=cl((end-p)/46);if(a<=0)continue;c.save();c.globalAlpha*=a;if(k==='loco')loco(c,p,o,t,q.go);else wagon(c,k,p,o,full||!!job&&!q.back,snow);c.restore()}
+    const p=72+o,a=cl((end-p)/46);if(a>0){c.save();c.globalAlpha=1;if(a>.5)smoke(c,p,t,q.go);c.restore()}
+  }
+  /* m: {story, logs, job, load, ring, arrive} */
+  function scene(c,P,t,now,m,far){
+    const s=m.story,fixed=s>=3,lit=s>=4,snow=P.snow>.5;
+    buffer(c);house(c,P,fixed,lit,t);platform(c,P,fixed);
+    if(lit){lamp6(c,-80,-22,P);lamp6(c,84,-22,P)}
+    bell(c,m.ring,t);if(fixed){c.save();crate(c,-60,-16,6,10);crate(c,-49,-15,6,10);crate(c,-55,-16,16,9);c.restore()}
+    if(m.load){const k=(t*.18)%1,out=k<.5,f=out?k*2:2-k*2;c.save();c.translate(0,-6);porter(c,-46+f*52,-12+f*4,t,out,out?1:-1);c.restore()}
+    semaphore(c,lit,t);
+    if(s>=5||m.arrive)train(c,m.arrive||m.job,t,now,far,snow,m.load);
+    if(s<2)LOGS.slice(0,m.logs==null?3:m.logs).forEach((l,i)=>log(c,l,i));
+    if(s<2&&!snow)for(let i=0;i<9;i++)tuft(c,-88+i*24,TV+15,1.3,i%2);
+  }
+  function lamp6(c,u,v,P){c.save();c.translate(0,-6);lamp(c,u,v,P);c.restore()}
+  function thicket(c,far,tree){const h=S().hash,list=[];for(let i=0;i<11;i++)list.push([far+(i%3)*14-8,-32+i*8+h(i,95)*5,.9+h(i,96)*.5,i]);list.sort((a,b)=>a[0]+a[1]-b[0]-b[1]).forEach(([u,v,k,i])=>tree(X(u,v),Y(u,v),h(i,97),k))}
+  PL.stationArt={AT,FAR,LOGS,ground,scene,thicket,pos};
 })();
 
 ;
@@ -12508,7 +12783,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   }
   UI.qty=(id,cap)=>Math.min(cap||999,amounts[id]||1);UI.qtyBox=qtyBox;UI.maxFor=maxFor;UI.setQty=(id,q)=>{amounts[id]=q};
   function itemCost(it,q){const o={};if(it.id==='boost_jelly'){o.wax=0;for(let i=0;i<q;i++)o.wax+=PL.game.jellyPrice(i);return o}for(const k in it.cost)o[k]=it.cost[k]*q;return o}
-  const itemCap=it=>it.type==='totem'?20:it.id==='boost_grow'||it.id==='boost_rate'?60:999;
+  const itemCap=it=>it.type==='totem'?6:it.id==='boost_grow'||it.id==='boost_rate'?60:999;
   /* число в поле: пока печатаешь, цена пересчитывается, поле не прыгает */
   function syncQty(skip){document.querySelectorAll('#sheet [data-qty]').forEach(i=>{if(i!==skip&&i.value!==i.getAttribute('value'))i.value=i.getAttribute('value')})}
   document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('#sheet [data-qty]');if(!i)return;const n=Math.floor(+i.value);if(n>=1){amounts[i.dataset.qty]=Math.min(+i.dataset.cap||999,n);UI.renderSheet();syncQty(i)}});
@@ -12542,7 +12817,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
         '<button type="button" class="tab-btn' + (tab === 'seeds' ? ' is-active' : '') + '" role="tab" aria-selected="' + (tab === 'seeds') + '" data-action="shop-tab" data-tab="seeds">Семена</button>' +
         '<button type="button" class="tab-btn' + (tab === 'items' ? ' is-active' : '') + '" role="tab" aria-selected="' + (tab === 'items') + '" data-action="shop-tab" data-tab="items">Товары</button>' +
       '</div>' +
-      '<div class="card sell-link"><div class="card-row"><div class="card-main"><div class="card-title">Мёд продаём машинами</div><div class="card-desc">Загрузи кузов на Медовом дворе, выручка приедет с рейсом.</div></div><button type="button" class="btn btn-sm btn-secondary" data-action="open-depot">К машинам</button></div></div>';
+      '<div class="card sell-link"><div class="card-row"><div class="card-main"><div class="card-title">Мёд продаём машинами и поездом</div><div class="card-desc">Загрузи кузов на Медовом дворе, выручка приедет с рейсом.</div></div><button type="button" class="btn btn-sm btn-secondary" data-action="open-depot">К машинам</button></div></div>';
 
     if (tab === 'seeds') {
       html+='<p class="card-desc">Цена указана за выбранное количество. Особые семена дорожают на 25% базовой цены с каждым следующим участком.</p>';
@@ -13056,15 +13331,15 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   }
 
   function buildTotemTile(x, y) {
-    var i = PL.game.totemInfo(x, y), res = PL.game.getState().res, b = PL.game.getState().birds, span = function (d) { return d.r >= 20 ? 'вся пасека' : (d.r * 2 + 1) + '×' + (d.r * 2 + 1) + ' клеток'; };
+    var i = PL.game.totemInfo(x, y), res = PL.game.getState().res, b = PL.game.getState().birds, pc = function (v) { return '+' + String(Math.round(v * 1000) / 10).replace('.', ',') + '%'; };
     var refund = 0; for (var l = 1; l < i.lvl; l++) refund += PL.data.totem.levels[l].cost.coins / 2;
     var html = '<div class="card card--highlight"><div class="card-row"><div class="item-thumb totem-thumb"><img src="' + PL.render.thumb({ kind: 'totem', lvl: i.lvl }) + '" alt=""></div><div class="card-main"><div class="card-title">' + i.def.name + '</div>' +
-      '<div class="card-desc">Отгоняет птиц, пока те не сели на цветы.</div><div class="card-meta"><span class="chip">Защита: ' + span(i.def) + '</span><span class="chip">Отпугивает ' + Math.round(i.def.ch * 100) + '%</span></div></div></div>' +
+      '<div class="card-desc">Держит всё поле «' + PL.util.esc(i.field) + '»: птицы сюда не садятся. Соседние поля не защищает.</div><div class="card-meta"><span class="chip">Цветы растут быстрее: ' + pc(i.def.grow) + '</span><span class="chip">Мёд ульев поля: ' + pc(i.def.honey) + '</span></div></div></div>' +
       '<div class="plant-lv">' + [1, 2, 3, 4, 5].map(function (l) { return '<span class="' + (l <= i.lvl ? 'on' : '') + (l === 5 ? ' shiny' : '') + '">' + l + '</span>'; }).join('') + '</div>' +
       '<div class="card-meta"><span class="chip">Прогнано птиц: ' + b.scared + '</span><span class="chip">Склёвано цветов: ' + b.pecked + '</span></div></div>';
-    html += i.next ? '<div class="card"><div class="card-title">Уровень ' + (i.lvl + 1) + ': ' + i.next.name + '</div><div class="card-desc">Защита: ' + span(i.next) + ', отпугивает ' + Math.round(i.next.ch * 100) + '%.</div><div class="card-meta">' + UI.costChips(i.next.cost, res) + '</div>' +
+    html += i.next ? '<div class="card"><div class="card-title">Уровень ' + (i.lvl + 1) + ': ' + i.next.name + '</div><div class="card-desc">Рост цветов ' + pc(i.def.grow) + ' → ' + pc(i.next.grow) + ', мёд ' + pc(i.def.honey) + ' → ' + pc(i.next.honey) + ' на этом поле.</div><div class="card-meta">' + UI.costChips(i.next.cost, res) + '</div>' +
       '<button type="button" class="btn btn-wood btn-full" data-action="totem-up" data-x="' + x + '" data-y="' + y + '"' + (canAfford(i.next.cost) ? '' : ' disabled') + '>' + (canAfford(i.next.cost) ? 'Прокачать пугало' : PL.util.esc(lackReason(i.next.cost))) + '</button></div>'
-      : '<div class="info-banner plant-shiny">' + UI.icon('check') + '<div>Золотой тотем: птицы облетают пасеку стороной.</div></div>';
+      : '<div class="info-banner plant-shiny">' + UI.icon('check') + '<div>Золотой тотем: у этого поля наибольшие бонусы.</div></div>';
     html += '<div class="card">' + (panelState.confirmRemoveTile
       ? '<div class="confirm-box"><strong>Убрать пугало?</strong><p class="card-desc">Оно вернётся в запас первым уровнем' + (refund ? ', за прокачку вернётся ' + PL.util.fmt(refund) + ' монет' : '') + '. Переставить без потерь можно кнопкой «Расставить».</p><div class="card-actions"><button type="button" class="btn btn-sm btn-danger-solid" data-action="tile-remove-confirm" data-x="' + x + '" data-y="' + y + '">Да, убрать</button><button type="button" class="btn btn-sm btn-secondary" data-action="tile-remove-cancel">Отмена</button></div></div>'
       : '<button type="button" class="btn btn-sm btn-danger" data-action="tile-remove-ask">' + UI.icon('trash') + ' Убрать пугало</button>') + '</div>';
@@ -16235,6 +16510,11 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       '<button type="button" class="btn btn-wood" data-d="up"'+(ok?'':' disabled')+'>Улучшить · '+fmt(n.cost.coins)+' монет, '+n.cost.wax+' воска</button>'+(ok?'':'<small>'+esc(PL.game.lackReason(n.cost))+'</small>')+
       '<p>'+(i.auto?'Автоулучшение до уровня '+i.auto+': двор улучшится сам, когда хватит ресурсов.':'Автоулучшение: выбери уровень, и двор вырастет сам.')+'</p><div class="auto-opts" role="group" aria-label="До какого уровня улучшать двор">'+opts.map(l=>'<button type="button" class="auto-opt" data-d="auto:'+l+'" aria-pressed="'+(i.auto===l)+'">'+(l?'до '+l:'Выкл')+'</button>').join('')+'</div></div>';
   }
+  function railHtml(){
+    const r=PL.game.railInfo();
+    if(!r.ready&&!r.open)return '<div class="depot-card"><h3>Старый полустанок</h3><p>За двором лежат заброшенные рельсы. Прокачай автопарк до 5 уровня: откроется поезд, который берёт весь мёд сразу.</p></div>';
+    return '<div class="depot-card rail-card"><h3>'+(r.open?'Станция Плетнёво':'Рельсы в траве')+'</h3><p>'+(r.job?'Поезд в пути, вернётся с '+fmt(r.job.coins)+' монетами.':r.open?'Поезд увезёт весь мёд сразу. Рейс '+Math.round(r.sec/60)+' минут.':'Пасечник нашёл старую ветку. Помоги ему вернуть поезд в Плетнёво.')+'</p><button type="button" class="btn btn-primary" data-d="rail">'+(r.job?'На станцию · <time data-rail>'+time(r.job.start+r.job.dur-Date.now())+'</time>':r.open?'Загрузить поезд':'Пойти к полустанку')+'</button></div>';
+  }
   function combHtml(i){
     const c=PL.data.depot.comb,s=PL.game.getState();let kg=0;for(const k in s.res.honey)kg+=s.res.honey[k]||0;
     const n=Math.min(Math.floor(kg/c.honey+1e-6),Math.floor(s.res.wax/c.wax+1e-6)),q=combQ=Math.max(1,Math.min(combQ,n));
@@ -16251,7 +16531,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     const put=(s,h)=>{const n=el(s);if(n._h!==h){const ae=document.activeElement;if(ae.tagName==='INPUT'&&n.contains(ae)&&ae.value!==ae.getAttribute('value'))return;const f=n.contains(ae)&&ae.dataset.d;n.innerHTML=h;n._h=h;if(f){const b=n.querySelector('[data-d="'+f+'"]');if(b&&!b.disabled)b.focus({preventScroll:true})}}};
     el('#dsub').textContent='УРОВЕНЬ '+i.lvl+' · '+i.def.name.toUpperCase();
     put('#dseason','Сейчас <b>'+esc(se.name.toLowerCase())+'</b>. Осталось '+time((1-se.progress)*se.def.lenSec*1000).replace(/:\d\d$/,'')+' мин, потом цены изменятся');
-    put('#dgoods',i.goods.map(goodRow).join(''));put('#dsend',sendHtml(i));put('#dup',upHtml(i));put('#dcomb',combHtml(i));put('#dtable',tableHtml(i));
+    put('#dgoods',i.goods.map(goodRow).join(''));put('#dsend',sendHtml(i));put('#dup',upHtml(i));put('#drail',railHtml());put('#dcomb',combHtml(i));put('#dtable',tableHtml(i));
     const js=i.jobs.map(j=>j.start+'/'+j.slot).join()+i.def.trucks;if(js!==sig){sig=js;el('#djobs').innerHTML=jobsHtml(i)}
     el('#dcoins').textContent=fmt(PL.game.getState().res.coins);
   }
@@ -16266,6 +16546,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     for(let i=0;i<26;i++){const x=-130+i*(far+190)/26,y=-66+PL.render._spr.hash(i,77)*26+Math.max(0,(x-60)*.34);PL.render._spr.drawPine(c,x,y,P,t,i/26,.8+PL.render._spr.hash(i,78)*.4)}
     A.ground(c,P,far+80);A.lot(c,P,PL.data.depot.levels[d.lvl-1].trucks);A.sign(c);A.building(c,P,t);A.trucks(c,d,PL.data.depot.levels[d.lvl-1].trucks,t,Date.now(),far,P);
     d.jobs.forEach(j=>{const tm=el('[data-job="'+j.slot+'"]'),pr=el('[data-prog="'+j.slot+'"]');if(tm){const s=time(j.start+j.dur-Date.now());if(tm.textContent!==s)tm.textContent=s;pr.value=Math.min(1,(Date.now()-j.start)/j.dur)}});
+    const rt=el('[data-rail]'),rj=d.rail.job;if(rt&&rj){const s=time(rj.start+rj.dur-Date.now());if(rt.textContent!==s)rt.textContent=s}
     raf=requestAnimationFrame(scene);
   }
   function open(){
@@ -16274,8 +16555,8 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     msg='';sig='';
     dialog.innerHTML='<div class="lake-game hut-game depot-game"><header><button type="button" data-d="exit" aria-label="Вернуться на пасеку">‹</button><div><small id="dsub"></small><h2>Медовый двор</h2></div><span class="depot-coins"><i class="hi hi-coin"></i><b class="num" id="dcoins"></b></span></header>'+
       '<section class="depot-scene"><canvas aria-label="Склад и машины"></canvas><div id="djobs"></div></section>'+
-      '<div class="depot-cols"><section class="depot-main"><h3>Продажа: что везём в Райцентр</h3><p>Мёд и остальной товар продаём только отсюда, машинами.</p><p id="dseason"></p><div id="dgoods"></div><div id="dsend"></div></section>'+
-      '<aside><div id="dup"></div><div id="dcomb"></div><div id="dtable"></div></aside></div></div>';
+      '<div class="depot-cols"><section class="depot-main"><h3>Продажа: что везём в Райцентр</h3><p>Мёд и остальной товар продаём только отсюда, машинами или поездом.</p><p id="dseason"></p><div id="dgoods"></div><div id="dsend"></div></section>'+
+      '<aside><div id="drail"></div><div id="dup"></div><div id="dcomb"></div><div id="dtable"></div></aside></div></div>';
     if(!dialog.open)dialog.showModal();
     render();if(!raf)raf=requestAnimationFrame(scene);sound('ui_open');
   }
@@ -16285,13 +16566,14 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     const [a,x]=b.dataset.d.split(':'),G=PL.game,g=G.depotInfo().goods.find(v=>v.id===x);let r;
     msg='';
     if(a==='exit')return close();
+    if(a==='rail'){close();PL.station.open();return}
     if(a==='cq'){combQ=Math.max(1,combQ+ +x);sound('tap');return render()}
     if(a==='less'||a==='more'||a==='all'){
       sound('tap');const want=a==='all'?g.stock:g.qty+(a==='more'?g.step:-g.step);r=G.depotLoad(x,want);
       if(r.ok&&a!=='less'&&r.qty<Math.min(want,g.stock)-1e-6)msg='Кузов полон. Убавь другой товар или улучши машину.';
     }else if(a==='fill'){sound('tap');r=G.depotFill()}
     else if(a==='send'){r=G.depotSend();if(r.ok)msg='Машина поехала. Вернётся с '+fmt(r.coins)+' монетами.'}
-    else if(a==='up'){r=G.upgradeDepot();if(r.ok)msg='Двор улучшен до уровня '+r.lvl}
+    else if(a==='up'){r=G.upgradeDepot();if(r.ok){msg='Двор улучшен до уровня '+r.lvl;if(r.lvl===PL.data.depot.levels.length&&!PL.game.railInfo().open){close();PL.station.open();return}}}
     else if(a==='auto'){sound('tap');r=G.setDepotAuto(+x)}
     else if(a==='comb'){r=G.packCombs(+x);if(r.ok)msg='Готово рамок: '+r.count}
     if(r&&!r.ok){msg=r.reason;sound('error')}
@@ -16304,6 +16586,113 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
   PL.bus.on('state:changed',render);PL.bus.on('res:changed',render);
   PL.depot={open,close};
+})();
+
+;
+/* Станция «Плетнёво»: короткая история в пять шагов и отправка всего мёда поездом. Расчёты живут в sim.js. */
+(()=>{
+  'use strict';
+  const PL=window.PL,esc=s=>PL.util.esc(s),fmt=n=>PL.util.fmt(n),G=PL.game,SEAS=['весной','летом','осенью','зимой'];
+  const sound=name=>PL.bus.emit('sfx',{name});
+  const dialog=document.createElement('dialog');dialog.className='lake-screen hut-screen depot-screen rail-screen';dialog.setAttribute('aria-label','Железнодорожная станция');document.body.append(dialog);
+  const el=s=>dialog.querySelector(s),time=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+  /* story: сколько шагов уже выполнено; кнопка выполняет следующий */
+  const STORY=[
+    {t:'Рельсы в траве',x:'Глянь, хозяин. Машины мёд возить не поспевают, а за двором рельсы под травою лежат. Дед мой сказывал: ходил тут поезд, плетнёвский мёд в самую столицу возил.',b:'Осмотреть полустанок'},
+    {t:'Расчистить путь',x:'Буря три дерева на пути повалила. Берись за комель, я за вершину. Как путь очистим, так и паровоз пройдёт.',b:'Убрать бревно'},
+    {t:'Починить вокзал',x:'Крыша течёт, окна заколочены. Доски у меня припасены, шифер мужики дадут. Всем селом за день управимся.',b:'Починить вокзал'},
+    {t:'Зажечь огни',x:'Смеркается. Без фонарей да семафора машинист мимо проедет. Зажигай огни и поднимай крыло семафора.',b:'Зажечь огни'},
+    {t:'Ударить в колокол',x:'Всё готово, хозяин. По старому обычаю первый поезд колоколом встречают. Звони, пусть вся округа слышит!',b:'Ударить в колокол'}
+  ];
+  let raf=0,opened=0,msg='',logs=3,qty=null,ring=0,arrive=null,flash=0,timer=0;
+  const info=()=>G.railInfo();
+  function start(){const i=info();qty={};i.goods.forEach(g=>qty[g.id]=g.stock)}
+  const picked=i=>{let kg=0,coins=0;i.goods.forEach(g=>{const q=Math.min(g.stock,qty[g.id]||0);kg+=q;coins+=q*g.price});return {kg:Math.round(kg*10)/10,coins:Math.round(coins)}};
+  function storyHtml(i){
+    const n=Math.min(4,i.story),s=STORY[n],b=n===1?s.b+' · осталось '+logs:s.b,st=(G.getState().hut||{}).stage||0;
+    return '<div class="rail-steps" role="img" aria-label="Шаг '+(n+1)+' из 5">'+STORY.map((_,k)=>'<i class="'+(k<n?'done':k===n?'now':'')+'"></i>').join('')+'</div>'+
+      '<div class="rail-tale"><img alt="" src="'+(window.farmArt&&window.farmArt['assets/img/hero'+(st+1)+'.png']||'assets/img/hero'+(st+1)+'.png')+'"><div><h3>'+s.t+'</h3><p>'+s.x+'</p></div></div>'+
+      (arrive?'<p class="depot-msg" aria-live="polite">Слышишь? Едет!</p>':'<button type="button" class="btn btn-primary rail-act" data-r="story">'+b+'</button>');
+  }
+  function row(i,g){
+    const q=Math.min(g.stock,qty[g.id]||0),best=Math.max(...g.bySeason),bi=g.bySeason.indexOf(best);
+    return '<article class="depot-good'+(q?' is-on':'')+(g.stock?'':' is-empty')+'"><div class="depot-name"><i class="sort-dot" style="background:'+esc(g.color)+'"></i><b>'+esc(g.name)+'</b><span>на складе <b class="num">'+fmt(g.stock)+'</b> кг</span></div>'+
+      '<div class="depot-price"><b class="num">'+fmt(g.price)+'</b><span>монет за кг</span></div>'+
+      '<div class="depot-qty"><button type="button" class="all" data-r="none:'+g.id+'"'+(q?'':' disabled')+'>Оставить</button><input class="num" type="number" inputmode="decimal" min="0" max="'+g.stock+'" step="any" data-rail="'+g.id+'" value="'+q+'" aria-label="Сколько везём: '+esc(g.name)+'"'+(g.stock?'':' disabled')+'><button type="button" class="all" data-r="all:'+g.id+'"'+(q<g.stock?'':' disabled')+'>Всё</button></div>'+
+      '<div class="depot-best">'+(bi===G.season().idx?'Сейчас лучшая цена года':'Дороже всего '+SEAS[bi]+': '+fmt(best))+'</div></article>';
+  }
+  function openHtml(i){
+    if(i.job){let kg=0;for(const k in i.job.items)kg+=i.job.items[k];
+      return '<h3>Поезд в пути</h3><div class="rail-way"><b class="num" id="rtime">'+time(i.job.start+i.job.dur-Date.now())+'</b><progress max="1" id="rprog"></progress><p>В вагонах '+fmt(Math.round(kg*10)/10)+' кг мёда. Вернётся с выручкой <b>'+fmt(i.job.coins)+' монет</b>.</p><p>Игру можно закрыть: дорога идёт и без тебя.</p></div>'+(msg?'<p class="depot-msg" aria-live="polite">'+esc(msg)+'</p>':'')}
+    const p=picked(i);
+    return '<h3>Погрузка мёда</h3><p>Вагоны берут весь мёд сразу. Рейс '+Math.round(i.sec/60)+' минут, цена фиксируется при отправке.</p>'+
+      (i.hive>=.1?'<button type="button" class="btn btn-secondary rail-act" data-r="collect">Собрать с ульев ещё '+fmt(Math.round(i.hive*10)/10)+' кг</button>':'')+
+      '<div>'+i.goods.map(g=>row(i,g)).join('')+'</div>'+
+      '<div class="rail-send"><button type="button" class="btn btn-secondary" data-r="fill"'+(i.goods.some(g=>(qty[g.id]||0)<g.stock)?'':' disabled')+'>Загрузить весь мёд</button><button type="button" class="btn btn-primary" data-r="send"'+(p.coins<1?' disabled':'')+'>'+(p.coins<1?'Вагоны пусты':'Отправить '+fmt(p.kg)+' кг · '+fmt(p.coins)+' монет')+'</button></div>'+
+      '<p class="depot-msg" aria-live="polite">'+esc(msg)+'</p>'+
+      (i.trips?'<p>Рейсов: '+fmt(i.trips)+'. Увезено '+fmt(Math.round(i.kg))+' кг, выручено '+fmt(i.earned)+' монет.</p>':'');
+  }
+  function render(){
+    if(!dialog.open)return;const i=info(),h=i.open&&!arrive?openHtml(i):storyHtml(i),n=el('#rbody');
+    el('#rsub').textContent=i.open?(i.job?'ПОЕЗД В ПУТИ':'ПОЕЗД У ПЕРРОНА'):i.story<1?'СТАРЫЙ ПОЛУСТАНОК':'ИСТОРИЯ · ШАГ '+Math.min(5,i.story+1)+' ИЗ 5';
+    el('#rcoins').textContent=fmt(G.getState().res.coins);
+    const key=h.replace(/id="rtime">[^<]*/,'');const a=document.activeElement;
+    if(n._k===key||a.tagName==='INPUT'&&n.contains(a)&&a.value!==a.getAttribute('value'))return;
+    const f=n.contains(a)&&a.dataset.r;n.innerHTML=h;n._k=key;if(f){const b=n.querySelector('[data-r="'+f+'"]')||n.querySelector('.btn-primary');if(b&&!b.disabled)b.focus({preventScroll:true})}
+  }
+  function scene(ts){
+    raf=0;if(!dialog.open)return;
+    const cv=el('canvas'),dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight,t=ts/1000,now=Date.now(),i=info(),A=PL.stationArt;
+    if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+    const c=cv.getContext('2d'),P=PL.render.palette(),k=Math.min(h/232,w/292),R=PL.render._spr;
+    c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=P.forest;c.fillRect(0,0,w,h);
+    c.translate(w>560?w*.36:w*.47,h*.46);c.scale(k,k);
+    const L=-(w>560?w*.36:w*.47)/k,W=w/k;
+    for(let n=0;n<46;n++){const x=L+R.hash(n,71)*W,y=-105+R.hash(n,72)*46+Math.max(0,(x-20)*.42);if(Math.abs(x)<60&&y>-76)continue;R.drawPine(c,x,y,P,t,n/46,.8+R.hash(n,73)*.45)}
+    const far=Math.max(210,W*.62);
+    A.ground(c,P,i.story,far+60);
+    A.scene(c,P,t,now,{story:i.story,logs,job:i.job,arrive,load:i.open&&!i.job&&picked(i).kg>0,ring:now<ring},far);
+    if(now<flash){c.globalAlpha=(flash-now)/900;for(let n=0;n<16;n++){const a=n/16*6.283,q=(1-(flash-now)/900)*70;c.fillStyle=n%2?'#ffe07a':'#fff';c.beginPath();c.arc(-6+Math.cos(a)*q,-46+Math.sin(a)*q*.6,3,0,7);c.fill()}c.globalAlpha=1}
+    if(i.job){const tm=el('#rtime'),pr=el('#rprog');if(tm){const s=time(i.job.start+i.job.dur-now);if(tm.textContent!==s)tm.textContent=s;pr.value=Math.min(1,(now-i.job.start)/i.job.dur)}}
+    raf=requestAnimationFrame(scene);
+  }
+  function act(){
+    const i=info();if(arrive||i.open)return;const n=i.story;
+    if(n===1&&logs>1){logs--;sound('build');flash=Date.now()+900;return render()}
+    if(n===4){
+      ring=Date.now()+2200;sound('bell');arrive={start:Date.now()-1e6,dur:1e6+6200,A:6000};setTimeout(()=>sound('train'),900);render();
+      timer=setTimeout(()=>{timer=0;arrive=null;finish()},6300);return;
+    }
+    const r=G.railStory(n+1);if(!r.ok)return PL.bus.emit('toast',{text:r.reason,type:'info'});
+    sound(n===3?'rare':'build');flash=Date.now()+900;render();
+  }
+  function finish(){const r=G.railStory(5);if(r.ok){sound('levelup');start();msg='Станция открыта! Первый поезд ждёт у перрона.';flash=Date.now()+900}render()}
+  function open(){
+    const i=info();
+    if(!i.ready&&!i.open){PL.bus.emit('toast',{text:'Старый полустанок. Прокачай Медовый двор до '+PL.data.depot.levels.length+'-го уровня, и пасечник расскажет о нём',type:'info'});return}
+    msg='';logs=3;opened=Date.now();start();
+    dialog.innerHTML='<div class="lake-game hut-game depot-game"><header><button type="button" data-r="exit" aria-label="Вернуться на пасеку">‹</button><div><small id="rsub"></small><h2>Станция Плетнёво</h2></div><span class="depot-coins"><i class="hi hi-coin"></i><b class="num" id="rcoins"></b></span></header>'+
+      '<section class="depot-scene rail-scene"><canvas aria-label="Станция и поезд"></canvas></section><section class="depot-main" id="rbody"></section></div>';
+    if(!dialog.open)dialog.showModal();render();if(!raf)raf=requestAnimationFrame(scene);sound('ui_open');
+  }
+  function close(){if(timer){clearTimeout(timer);timer=0;arrive=null;G.railStory(5)}if(raf)cancelAnimationFrame(raf);raf=0;if(dialog.open)dialog.close();dialog.innerHTML='';sound('ui_close')}
+  dialog.addEventListener('click',e=>{
+    if(e.target.nodeName==='CANVAS')return Date.now()-opened>450?act():0; // касание карты, открывшее окно, шаг не делает
+    const b=e.target.closest('[data-r]');if(!b||b.disabled)return;const [a,x]=b.dataset.r.split(':'),i=info();
+    if(a==='exit')return close();if(a==='story')return act();msg='';
+    if(a==='none'){qty[x]=0;sound('tap')}else if(a==='all'){qty[x]=1e12;sound('tap')}else if(a==='fill'){i.goods.forEach(g=>qty[g.id]=1e12);sound('tap')}
+    else if(a==='collect'){const r=G.collectAll();if(r.ok){i.goods.forEach(g=>qty[g.id]=1e12)}else msg=r.reason||'Собирать нечего'}
+    else if(a==='send'){const o={};i.goods.forEach(g=>o[g.id]=Math.min(g.stock,qty[g.id]||0));const r=G.railSend(o);msg=r.ok?'Гудок! Поезд пошёл, вернётся с '+fmt(r.coins)+' монетами.':r.reason;if(!r.ok)sound('error')}
+    render();
+  });
+  dialog.addEventListener('change',e=>{const k=e.target.dataset.rail;if(!k)return;const g=info().goods.find(v=>v.id===k);qty[k]=Math.max(0,Math.min(g.stock,+String(e.target.value).replace(',','.')||0));msg='';el('#rbody')._k='';e.target.blur();render()});
+  dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
+  PL.bus.on('state:changed',render);PL.bus.on('res:changed',render);
+  PL.bus.on('rail:arrived',p=>{if(dialog.open)start();msg='';PL.keeper&&PL.keeper.say(null,'Поезд воротился, хозяин! За '+fmt(Math.round(p.kg))+' кг мёда выручено '+fmt(p.coins)+' монет.');PL._ui.renderHud()});
+  // двор прокачан до конца: пасечник сам зовёт к полустанку, один раз за вход
+  let told=false;
+  setInterval(()=>{const s=G.getState();if(told||!s||dialog.open||document.querySelector('dialog[open]')||PL.accounts&&PL.accounts.busy||PL.visit&&PL.visit.active())return;const i=info();if(!i.ready||i.open){return}told=true;PL.keeper&&PL.keeper.say(null,'Хозяин, за Медовым двором рельсы старые сыскались. Пойдём глянем: справа от двора, у полустанка.')},4000);
+  PL.station={open,close,_act:act,_told:()=>told};
 })();
 
 ;
@@ -16756,7 +17145,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   const food=()=>{const t=S().map.tiles;return Object.keys(t).filter(k=>t[k].kind==='plant'&&t[k].stage>=2)};
   const at=k=>{const [x,y]=k.split(',').map(Number),w=HP.toW(x+.5,y+.5);return {x:w.x,y:w.y,cx:x,cy:y}};
   function aim(b){
-    const f=food().filter(k=>!flock.list.some(o=>o!==b&&o.goal===k));if(!f.length)return leave(b);
+    const f=food().filter(k=>!flock.list.some(o=>o!==b&&o.goal===k)&&!(b.shy&&G.guardAt(...k.split(',').map(Number))));if(!f.length)return b.shy?shoo(b,'totem'):leave(b);
     b.goal=f[Math.floor(Math.random()*f.length)];b.mode='fly';b.asked=false;
   }
   function leave(b,scared){b.mode='away';b.goal=null;b.scared=!!scared;b.vx=(b.x>0?1:-1)*(150+Math.random()*60);b.vy=-60-Math.random()*40;b.t=0}
@@ -16769,7 +17158,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     PL._ui.renderHud();
   }
   function shoo(b,how){
-    if(b.mode==='away')return;flock.scared++;st().scared++;fx.push({x:b.x,y:b.y-b.z-14,t:0,text:how==='totem'?'Кыш!':'Прогнал'});
+    if(b.mode==='away')return;flock.scared++;st().scared++;fx.push({x:b.x,y:b.y-b.z-14,t:0,text:how==='totem'?'Улетает':'Прогнал'});
     leave(b,true);sfx(how==='totem'?'crow':'collect');
   }
   function step(dt){
@@ -16788,7 +17177,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       if(b.mode==='fly'){
         const t=S().map.tiles[b.goal];if(!t||t.stage<1){aim(b);continue}
         const q=at(b.goal),dx=q.x-b.x,dy=q.y-b.y,d=Math.hypot(dx,dy);
-        if(!b.asked&&d<78){b.asked=true;if(Math.random()<G.guardAt(q.cx,q.cy)){shoo(b,'totem');continue}}
+        if(!b.asked&&d<78){b.asked=true;if(G.guardAt(q.cx,q.cy)){if(!b.shy)fx.push({x:b.x,y:b.y-b.z-14,t:0,text:'Кыш!'});b.shy=true;aim(b);continue}}
         const v=Math.min(d,135*dt);if(d>1){b.x+=dx/d*v;b.y+=dy/d*v}if(Math.abs(dx)>2)b.dir=dx>0?1:-1;
         const h=d>150?110:14+d*.64;b.z+=(h-b.z)*Math.min(1,dt*3.2);
         if(d<3&&b.z<20){b.z=13;b.mode='peck';b.t=0}
