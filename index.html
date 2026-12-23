@@ -2478,6 +2478,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
 
+
 <script>window.PROFILE_API='';</script>
 
 
@@ -2590,6 +2591,45 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     },
     now: function () { return Date.now(); },
   };
+})();
+
+;
+/* Обновление разметки по месту: меняются только отличия, кнопки и поля остаются теми же элементами и не мерцают. */
+(function () {
+  'use strict';
+  var PL = window.PL = window.PL || {};
+  function key(n) {
+    if (n.nodeType !== 1) return '#' + n.nodeType;
+    var d = n.dataset || {};
+    return n.nodeName + '|' + (n.id || d.r || (d.d || '').replace(/^(comb|cq):.*/, '$1') || d.rail || d.load || d.good || (n.getAttribute('class') || '').split(' ')[0]);
+  }
+  function attrs(a, b) {
+    var i, n, skip = function (k) { return a.nodeName === 'PROGRESS' && k === 'value'; };
+    for (i = a.attributes.length - 1; i >= 0; i--) { n = a.attributes[i].name; if (!b.hasAttribute(n) && !skip(n)) a.removeAttribute(n); }
+    for (i = 0; i < b.attributes.length; i++) {
+      n = b.attributes[i];
+      if (a.getAttribute(n.name) === n.value) continue;
+      a.setAttribute(n.name, n.value);
+      if (n.name === 'value' && a.nodeName === 'INPUT' && a !== document.activeElement) a.value = n.value;
+    }
+    if (a.nodeName === 'INPUT' && a !== document.activeElement && b.hasAttribute('value') && a.value !== b.getAttribute('value')) a.value = b.getAttribute('value');
+  }
+  function morph(a, b) {
+    var x = a.firstChild, y = b.firstChild, next, k, s;
+    while (y) {
+      next = y.nextSibling; k = key(y);
+      for (s = x; s && key(s) !== k; ) s = s.nextSibling;
+      if (!s) a.insertBefore(y, x);
+      else {
+        while (x !== s) { var gone = x; x = x.nextSibling; a.removeChild(gone); }
+        if (x.nodeType === 1) { attrs(x, y); morph(x, y); } else if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue;
+        x = x.nextSibling;
+      }
+      y = next;
+    }
+    while (x) { next = x.nextSibling; a.removeChild(x); x = next; }
+  }
+  PL.patch = function (node, html) { var t = document.createElement('template'); t.innerHTML = html; morph(node, t.content); };
 })();
 
 ;
@@ -16582,7 +16622,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   function render(){
     if(!dialog.open)return;
     const i=PL.game.depotInfo(),se=PL.game.season();
-    const put=(s,h)=>{const n=el(s);if(n._h!==h){const ae=document.activeElement;if(ae.tagName==='INPUT'&&n.contains(ae)&&ae.value!==ae.getAttribute('value'))return;const f=n.contains(ae)&&ae.dataset.d;n.innerHTML=h;n._h=h;if(f){const b=n.querySelector('[data-d="'+f+'"]');if(b&&!b.disabled)b.focus({preventScroll:true})}}};
+    const put=(s,h)=>{const n=el(s);if(n._h!==h){const ae=document.activeElement;if(ae.tagName==='INPUT'&&n.contains(ae)&&ae.value!==ae.getAttribute('value'))return;n._h=h;PL.patch(n,h)}};
     el('#dsub').textContent='УРОВЕНЬ '+i.lvl+' · '+i.def.name.toUpperCase();
     put('#dseason','Сейчас <b>'+esc(se.name.toLowerCase())+'</b>. Осталось '+time((1-se.progress)*se.def.lenSec*1000).replace(/:\d\d$/,'')+' мин, потом цены изменятся');
     put('#dgoods',i.goods.map(goodRow).join(''));put('#dsend',sendHtml(i));put('#dup',upHtml(i));put('#drail',railHtml());put('#dcomb',combHtml(i));put('#dtable',tableHtml(i));
@@ -16686,7 +16726,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       return '<h3>Поезд в пути</h3><div class="rail-way"><b class="num" id="rtime">'+time(i.job.start+i.job.dur-Date.now())+'</b><progress max="1" id="rprog"></progress><p>В вагонах '+fmt(Math.round(kg*10)/10)+' кг мёда. Вернётся с выручкой <b>'+fmt(i.job.coins)+' монет</b>.</p><p>Игру можно закрыть: дорога идёт и без тебя.</p></div>'+(msg?'<p class="depot-msg" aria-live="polite">'+esc(msg)+'</p>':'')}
     const p=picked(i);
     return '<h3>Погрузка мёда</h3><p>Вагоны берут весь мёд сразу. Рейс '+Math.round(i.sec/60)+' минут, цена фиксируется при отправке.</p>'+
-      (i.hive>=.1?'<button type="button" class="btn btn-secondary rail-act" data-r="collect">Собрать с ульев ещё '+fmt(Math.round(i.hive*10)/10)+' кг</button>':'')+
+      (i.hive>=.1?'<button type="button" class="btn btn-secondary rail-act" data-r="collect">Собрать с ульев ещё '+fmt(i.hive<10?Math.round(i.hive*10)/10:Math.floor(i.hive))+' кг</button>':'')+
       '<div>'+i.goods.map(g=>row(i,g)).join('')+'</div>'+
       '<div class="rail-send"><button type="button" class="btn btn-secondary" data-r="fill"'+(i.goods.some(g=>(qty[g.id]||0)<g.stock)?'':' disabled')+'>Загрузить весь мёд</button><button type="button" class="btn btn-primary" data-r="send"'+(p.coins<1?' disabled':'')+'>'+(p.coins<1?'Вагоны пусты':'Отправить '+fmt(p.kg)+' кг · '+fmt(p.coins)+' монет')+'</button></div>'+
       '<p class="depot-msg" aria-live="polite">'+esc(msg)+'</p>'+
@@ -16698,7 +16738,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     el('#rcoins').textContent=fmt(G.getState().res.coins);
     const key=h.replace(/id="rtime">[^<]*/,'');const a=document.activeElement;
     if(n._k===key||a.tagName==='INPUT'&&n.contains(a)&&a.value!==a.getAttribute('value'))return;
-    const f=n.contains(a)&&a.dataset.r;n.innerHTML=h;n._k=key;if(f){const b=n.querySelector('[data-r="'+f+'"]')||n.querySelector('.btn-primary');if(b&&!b.disabled)b.focus({preventScroll:true})}
+n._k=key;PL.patch(n,h);
   }
   function scene(ts){
     raf=0;if(!dialog.open)return;
