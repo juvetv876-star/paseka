@@ -1964,6 +1964,8 @@ button.hud-season:focus-visible{outline:2px solid var(--color-honey,#E9A820);out
 .season-opt--spring .season-opt-icon{color:#6BAA3C}.season-opt--summer .season-opt-icon{color:#E9A820}.season-opt--autumn .season-opt-icon{color:#C86A2A}.season-opt--winter .season-opt-icon{color:#5B8FC9}
 .season-opt-now{font-size:10px;font-weight:800;color:#A9700B;text-transform:uppercase;letter-spacing:.03em}
 
+@media(max-width:560px){.lake-result{padding:8px}.lake-result>div{gap:9px;padding:14px 14px}.lake-result p{margin:0}}
+
 .flight-screen{background-color:#5f8f45}
 .flight-game{--fw:min(96vw,1000px);width:var(--fw)}
 .flight-game header .flight-lvl{display:grid;place-items:center;height:43px;width:43px;border-radius:50%;background:#f3c64d;border:1px solid #b07a22;color:#5e3a10;font-size:18px}
@@ -2251,6 +2253,12 @@ dialog:has(#keeper:not([hidden])){padding-bottom:118px}
 .depot-cols aside,.depot-card{grid-template-columns:minmax(0,1fr)}.depot-cols aside>*{min-width:0}.auto-opts{flex-wrap:wrap}
 .depot-card .depot-comb{grid-area:auto}
 
+/* демо-уровень */
+.fish-demo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:center;padding:9px 14px;border-radius:16px;border:2px solid #9d6e3f;background:#fff7e6;color:#482f18;font-size:15px;line-height:1.25}
+.fish-demo[hidden]{display:none}.fish-demo span{font-weight:800;color:#2c7a3f;white-space:nowrap}
+.fish-demo i{grid-column:1/-1;height:8px;border-radius:8px;background:#e2d1a9;overflow:hidden}.fish-demo u{display:block;height:100%;border-radius:8px;background:#4d9e63;transition:width .3s}
+.fish-stage .lake-result{z-index:3}.fish-stage .lake-result>div{text-align:center}.fish-stage .lake-result p{margin:0}
+
 .rail-screen{background:#35553a}
 .rail-scene canvas{cursor:pointer}
 .rail-steps{display:flex;gap:6px}.rail-steps i{flex:1;height:8px;border-radius:8px;background:#e2d1a9}.rail-steps .done{background:#4f8a4b}.rail-steps .now{background:#e9a634}
@@ -2285,6 +2293,10 @@ dialog:has(#keeper:not([hidden])){padding-bottom:118px}
 .hall-list li:not(.on):not(.next) img{filter:grayscale(1);opacity:.5}
 .hall-list b{font-size:13px;line-height:1.2;font-weight:800}
 .hall-list i{font-style:normal;font-size:12px;opacity:.8;margin-top:auto}
+.hall-road{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid rgba(120,84,42,.16);font-size:14px;line-height:1.35}
+.hall-road b{flex:0 0 52px;font-variant-numeric:tabular-nums}
+.replant{display:grid;gap:8px}
+.replant .queen-option{width:100%}
 
 /* Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito) Nunito-Italic[wght].ttf: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
 
@@ -2688,6 +2700,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         hatch: 25,
         quiz: 15
       },
+      // награды заданий и мини-игр растут вместе с доходом пасеки: 1 + k * (уровень - 1)^2
+      demoLevels: 5, // столько уровней каждой мини-игры открыто без покупки
+      xpFade: 0.012, gameGrow: 0.12, dailyGrow: 0.06,
       quizReward: { coins: 20, xp: 15, jelly: 1 },
       removeRefundRatio: 0.5
     },
@@ -2726,7 +2741,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     /* Тотем-пугало: с первого уровня держит всё своё поле, уровни дают полю небольшие растущие бонусы. grow: рост цветов, honey: мёд ульев */
     totem: {
-      cost: { coins: 1000000 }, reqLevel: 10,
+      cost: { coins: 1000000 }, reqLevel: 12,
       levels: [
         { name: 'Соломенное пугало', grow: 0.02, honey: 0.01 },
         { name: 'Пугало в шляпе', grow: 0.05, honey: 0.02, cost: { coins: 100000 } },
@@ -2893,6 +2908,96 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         desc: 'Бело-розовое поле под летним солнцем даёт густой тёмный гречишный мёд.',
         look: { form: 'crop', petal: '#F9ECE6', center: '#D97B7B', h: 0.9 }
       },
+      gorchitsa: {
+        name: 'Горчица белая',
+        latin: 'Sinapis alba',
+        sort: 'raznotravie',
+        cost: { coins: 100 },
+        seedPack: 3,
+        growSec: 55,
+        bloomSec: 480,
+        nectar: 0.215,
+        seasons: ['spring', 'summer'],
+        reqLevel: 7,
+        territory: 'pole',
+        desc: 'Быстро всходит и закрывает поле жёлтым цветом с весны.',
+        look: { form: 'crop', petal: '#F7D83A', center: '#C9A51E', h: 0.85 }
+      },
+      sinyak: {
+        name: 'Синяк обыкновенный',
+        latin: 'Echium vulgare',
+        sort: 'raznotravie',
+        cost: { coins: 130 },
+        seedPack: 3,
+        growSec: 65,
+        bloomSec: 540,
+        nectar: 0.24,
+        seasons: ['summer', 'autumn'],
+        reqLevel: 9,
+        territory: 'lug',
+        desc: 'Цветёт долго, пчёлы охотно летят на него всё лето.',
+        look: { form: 'flower', petal: '#5A74D8', center: '#B0487E', h: 1.05 }
+      },
+      podsolnuh: {
+        name: 'Подсолнечник',
+        latin: 'Helianthus annuus',
+        sort: 'raznotravie',
+        cost: { coins: 170 },
+        seedPack: 3,
+        growSec: 75,
+        bloomSec: 560,
+        nectar: 0.27,
+        seasons: ['summer', 'autumn'],
+        reqLevel: 11,
+        territory: 'pole',
+        desc: 'Золотые корзинки кормят пчёл во второй половине лета.',
+        look: { form: 'crop', petal: '#F6B31F', center: '#6A3D17', h: 1.35 }
+      },
+      melissa: {
+        name: 'Мелисса',
+        latin: 'Melissa officinalis',
+        sort: 'raznotravie',
+        cost: { coins: 220 },
+        seedPack: 3,
+        growSec: 70,
+        bloomSec: 560,
+        nectar: 0.3,
+        seasons: ['summer', 'autumn'],
+        reqLevel: 13,
+        territory: null,
+        desc: 'Душистая трава, растёт на любом открытом участке.',
+        look: { form: 'bush', petal: '#F3EFFA', center: '#9CC26A', h: 0.75 }
+      },
+      mordovnik: {
+        name: 'Мордовник шароголовый',
+        latin: 'Echinops sphaerocephalus',
+        sort: 'raznotravie',
+        cost: { coins: 290 },
+        seedPack: 3,
+        growSec: 80,
+        bloomSec: 600,
+        nectar: 0.34,
+        seasons: ['summer', 'autumn'],
+        reqLevel: 15,
+        territory: 'lug',
+        desc: 'Колючие голубые шары и один из самых щедрых взятков.',
+        look: { form: 'flower', petal: '#A9BEE8', center: '#5E77B5', h: 1.4 }
+      },
+      iva: {
+        name: 'Ива козья',
+        latin: 'Salix caprea',
+        sort: 'raznotravie',
+        cost: { coins: 420 },
+        seedPack: 1,
+        growSec: 110,
+        bloomSec: 600,
+        nectar: 0.5,
+        seasons: ['spring'],
+        reqLevel: 17,
+        territory: null,
+        desc: 'Первый весенний взяток: цветёт только весной, зато щедро. Растёт на любом участке.',
+        look: { form: 'tree', petal: '#F3E27A', center: '#B7A23A', h: 2.3 }
+      },
       malina: {
         name: 'Малина лесная',
         latin: 'Rubus idaeus',
@@ -2903,7 +3008,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         bloomSec: 600,
         nectar: 0.21,
         seasons: ['spring', 'summer'],
-        reqLevel: 8,
+        reqLevel: 1,
         territory: 'les',
         desc: 'Лесные кусты цветут долго и укрывают пчёл от ветра.',
         look: { form: 'bush', petal: '#D9536F', center: '#FFF5F7', h: 1.25 }
@@ -2918,7 +3023,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         bloomSec: 540,
         nectar: 0.24,
         seasons: ['summer'],
-        reqLevel: 9,
+        reqLevel: 5,
         territory: 'les',
         desc: 'Высокие малиновые свечи на опушке — один из лучших летних лесных медоносов.',
         look: { form: 'flower', petal: '#D45BA0', center: '#9C316E', h: 1.35 }
@@ -2931,9 +3036,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         seedPack: 1,
         growSec: 110,
         bloomSec: 600,
-        nectar: 0.34,
+        nectar: 0.6,
         seasons: ['summer'],
-        reqLevel: 11,
+        reqLevel: 1,
         territory: 'lipovaya',
         desc: 'Цветёт недолго в разгар лета, но в эту пору крона гудит от пчёл с рассвета до заката.',
         look: { form: 'tree', petal: '#F5E38C', center: '#C9B042', h: 2.6 }
@@ -2948,7 +3053,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         bloomSec: 540,
         nectar: 0.26,
         seasons: ['summer', 'autumn'],
-        reqLevel: 14,
+        reqLevel: 1,
         territory: 'gory',
         desc: 'Ароматный кустик на каменистых склонах с терпким нектаром.',
         look: { form: 'bush', petal: '#C87AD4', center: '#8E4A99', h: 0.85 }
@@ -2963,7 +3068,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         bloomSec: 560,
         nectar: 0.28,
         seasons: ['spring', 'summer'],
-        reqLevel: 15,
+        reqLevel: 4,
         territory: 'gory',
         desc: 'Сиреневые колосья на прогретых склонах дают богатый горный взяток.',
         look: { form: 'flower', petal: '#7D68C9', center: '#534099', h: 0.95 }
@@ -2978,7 +3083,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         bloomSec: 600,
         nectar: 0.31,
         seasons: ['spring', 'summer'],
-        reqLevel: 16,
+        reqLevel: 8,
         territory: 'gory',
         desc: 'Низкий душистый ковёр на камнях, цветёт всю весну и лето.',
         look: { form: 'bush', petal: '#B978C4', center: '#7E458A', h: 0.55 }
@@ -3067,7 +3172,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         id: 'les',
         name: 'Опушка леса',
         rect: { x: 10, y: 0, w: 10, h: 6 },
-        cost: null, grams: 1000, discount: 3, reqLevel: 1,
+        cost: null, game: 'flight', gameName: 'Медовый полёт', grams: 1000, discount: 3, reqLevel: 1,
         biome: 'forest',
         desc: 'Тихий сосновый край, где хорошо растут лесная малина и иван-чай.'
       },
@@ -3075,7 +3180,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         id: 'lipovaya',
         name: 'Липовая аллея',
         rect: { x: 0, y: 6, w: 7, h: 14 },
-        cost: null, grams: 1000, discount: 3, reqLevel: 1,
+        cost: null, game: 'lake', gameName: 'Три в ряд', grams: 1000, discount: 3, reqLevel: 1,
         biome: 'meadow',
         desc: 'Просторная поляна для раскидистых лип и летнего главного взятка.'
       },
@@ -3083,7 +3188,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         id: 'gory',
         name: 'Горный склон',
         rect: { x: 0, y: 0, w: 10, h: 6 },
-        cost: null, grams: 1000, discount: 3, reqLevel: 1,
+        cost: null, game: 'fish', gameName: 'Рыбалка', grams: 1000, discount: 3, reqLevel: 1,
         biome: 'mountain',
         desc: 'Высокие солнечные уступы, где цветут душица, шалфей и чабрец.'
       }
@@ -3266,41 +3371,49 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       { id: 'seed_vasilek', type: 'seed', ref: 'vasilek', name: 'Семена василька (3 шт.)', desc: 'Заливной луг · Разнотравье светлое', cost: { coins: 50 }, reqLevel: 3 },
       { id: 'seed_espartset', type: 'seed', ref: 'espartset', name: 'Семена эспарцета (3 шт.)', desc: 'Заливной луг · Разнотравье светлое', cost: { coins: 65 }, reqLevel: 4 },
       { id: 'seed_grechiha', type: 'seed', ref: 'grechiha', name: 'Семена гречихи (4 шт.)', desc: 'Гречишное поле · Гречишный мёд', cost: { coins: 85 }, reqLevel: 5 },
-      { id: 'seed_malina', type: 'seed', ref: 'malina', name: 'Саженцы малины (2 шт.)', desc: 'Опушка леса · Лесной мёд', cost: { coins: 110 }, reqLevel: 8 },
-      { id: 'seed_kiprey', type: 'seed', ref: 'kiprey', name: 'Семена иван-чая (3 шт.)', desc: 'Опушка леса · Лесной мёд', cost: { coins: 140 }, reqLevel: 9 },
-      { id: 'seed_lipa', type: 'seed', ref: 'lipa', name: 'Саженец липы (1 шт.)', desc: 'Липовая аллея · Липа горная', cost: { coins: 260 }, reqLevel: 11 },
-      { id: 'seed_dushitsa', type: 'seed', ref: 'dushitsa', name: 'Семена душицы (3 шт.)', desc: 'Горный склон · Горный мёд', cost: { coins: 190 }, reqLevel: 14 },
-      { id: 'seed_shalfey', type: 'seed', ref: 'shalfey', name: 'Семена шалфея (3 шт.)', desc: 'Горный склон · Горный мёд', cost: { coins: 230 }, reqLevel: 15 },
-      { id: 'seed_chabrets', type: 'seed', ref: 'chabrets', name: 'Семена чабреца (3 шт.)', desc: 'Горный склон · Горный мёд', cost: { coins: 280 }, reqLevel: 16 },
+      { id: 'seed_gorchitsa', type: 'seed', ref: 'gorchitsa', name: 'Семена: горчица белая (3 шт.)', desc: 'Гречишное поле · Разнотравье светлое', cost: { coins: 100 }, reqLevel: 7 },
+      { id: 'seed_sinyak', type: 'seed', ref: 'sinyak', name: 'Семена: синяк обыкновенный (3 шт.)', desc: 'Заливной луг · Разнотравье светлое', cost: { coins: 130 }, reqLevel: 9 },
+      { id: 'seed_podsolnuh', type: 'seed', ref: 'podsolnuh', name: 'Семена: подсолнечник (3 шт.)', desc: 'Гречишное поле · Разнотравье светлое', cost: { coins: 170 }, reqLevel: 11 },
+      { id: 'seed_melissa', type: 'seed', ref: 'melissa', name: 'Семена: мелисса (3 шт.)', desc: 'Любой открытый участок · Разнотравье светлое', cost: { coins: 220 }, reqLevel: 13 },
+      { id: 'seed_mordovnik', type: 'seed', ref: 'mordovnik', name: 'Семена: мордовник шароголовый (3 шт.)', desc: 'Заливной луг · Разнотравье светлое', cost: { coins: 290 }, reqLevel: 15 },
+      { id: 'seed_iva', type: 'seed', ref: 'iva', name: 'Саженец: ива козья (1 шт.)', desc: 'Любой открытый участок · Разнотравье светлое', cost: { coins: 420 }, reqLevel: 17 },
+      { id: 'seed_malina', type: 'seed', ref: 'malina', name: 'Саженцы малины (2 шт.)', desc: 'Опушка леса · Лесной мёд', cost: { coins: 110 }, reqLevel: 1 },
+      { id: 'seed_kiprey', type: 'seed', ref: 'kiprey', name: 'Семена иван-чая (3 шт.)', desc: 'Опушка леса · Лесной мёд', cost: { coins: 140 }, reqLevel: 5 },
+      { id: 'seed_lipa', type: 'seed', ref: 'lipa', name: 'Саженец липы (1 шт.)', desc: 'Липовая аллея · Липа горная', cost: { coins: 260 }, reqLevel: 1 },
+      { id: 'seed_dushitsa', type: 'seed', ref: 'dushitsa', name: 'Семена душицы (3 шт.)', desc: 'Горный склон · Горный мёд', cost: { coins: 190 }, reqLevel: 1 },
+      { id: 'seed_shalfey', type: 'seed', ref: 'shalfey', name: 'Семена шалфея (3 шт.)', desc: 'Горный склон · Горный мёд', cost: { coins: 230 }, reqLevel: 4 },
+      { id: 'seed_chabrets', type: 'seed', ref: 'chabrets', name: 'Семена чабреца (3 шт.)', desc: 'Горный склон · Горный мёд', cost: { coins: 280 }, reqLevel: 8 },
       { id: 'build_hive', type: 'build', ref: 'hive', name: 'Новый улей', desc: 'Ставится на любую свободную клетку открытой земли.', cost: { coins: 55 }, reqLevel: 1 },
       { id: 'boost_grow', type: 'boost', ref: 'grow', value: 2, durSec: 120, name: 'Тёплый дождик', desc: 'Ускоряет рост медоносов в 2 раза на 2 минуты.', cost: { coins: 45, wax: 2 }, reqLevel: 2 },
       { id: 'boost_jelly', type: 'boost', ref: 'jelly_pack', give: { jelly: 1 }, name: 'Маточное молочко · 1 шт.', desc: 'Первые 12 штук по 30 воска. Дальше на 5 дороже за каждую, до 50.', cost: { wax: 30 }, reqLevel: 2 },
-      { id: 'boost_rate', type: 'boost', ref: 'rate', value: 1.75, durSec: 120, name: 'Ароматная подкормка', desc: 'Ускоряет сбор мёда во всех ульях на 75% на 2 минуты.', cost: { coins: 75, wax: 4 }, reqLevel: 3 },
-      { id: 'totem', type: 'totem', ref: 'totem', name: 'Тотем «Пугало»', desc: 'Не пускает птиц на поле, где стоит. На каждое поле своё пугало. Уровни понемногу ускоряют цветы и прибавляют мёд на этом поле.', cost: { coins: 1000000 }, reqLevel: 10 }
+      { id: 'boost_rate', type: 'boost', ref: 'rate', value: 1.75, durSec: 120, name: 'Ароматная подкормка', desc: 'Ускоряет сбор мёда во всех ульях на 75% на 2 минуты.', cost: { coins: 75, wax: 4 }, reqLevel: 4 },
+      { id: 'boost_auto', type: 'boost', ref: 'auto', value: 1, durSec: 300, icon: 'autohoney', name: 'Помощник-сборщик', desc: 'Пять минут сам собирает мёд со всех ульев пасеки в кладовую. Время идёт, только пока ты в игре, а зимой стоит на паузе.', cost: { coins: 200, wax: 5 }, reqLevel: 4 },
+      { id: 'boost_wax', type: 'boost', ref: 'wax_pack', give: { wax: 10 }, name: 'Воск · 10 шт', desc: 'Не хватает воска на улучшения? Докупи за монеты.', cost: { coins: 150 }, reqLevel: 4 },
+      { id: 'totem', type: 'totem', ref: 'totem', name: 'Тотем «Пугало»', desc: 'Не пускает птиц на поле, где стоит. На каждое поле своё пугало. Уровни понемногу ускоряют цветы и прибавляют мёд на этом поле.', cost: { coins: 1000000 }, reqLevel: 12 }
     ],
 
     /* Уровни 1–20 */
     levels: [
       { level: 1,  xp: 0,      rewards: {}, unlocks: ['Лачуга пасечника', 'Усадьба', 'Клевер белый', 'Фацелия'] },
-      { level: 2,  xp: 85,     rewards: { coins: 35, jelly: 1, seeds: { donnik: 3 } }, unlocks: ['Лесное озеро · Три в ряд', 'Рыбалка с мостков', 'Донник жёлтый', 'Тёплый дождик', 'Баночка маточного молочка'] },
-      { level: 3,  xp: 260,    rewards: { coins: 60, jelly: 2 }, unlocks: ['Лесная поляна · Медовый полёт', 'Заливной луг', 'Василёк синий', 'Ароматная подкормка'] },
-      { level: 4,  xp: 560,    rewards: { coins: 90, jelly: 2 }, unlocks: ['Эспарцет'] },
-      { level: 5,  xp: 1050,   rewards: { coins: 140, jelly: 2 }, unlocks: ['Гречишное поле', 'Гречиха'] },
-      { level: 6,  xp: 1800,   rewards: { coins: 190, jelly: 2 }, unlocks: ['Новый рубеж пасеки'] },
-      { level: 7,  xp: 2900,   rewards: { coins: 260, jelly: 3 }, unlocks: ['Запасы для пасеки'] },
-      { level: 8,  xp: 4500,   rewards: { coins: 350, jelly: 3 }, unlocks: ['Малина лесная'] },
-      { level: 9,  xp: 6800,   rewards: { coins: 460, jelly: 3 }, unlocks: ['Иван-чай'] },
-      { level: 10, xp: 10000,  rewards: { coins: 600, jelly: 4 }, unlocks: ['Звание: Опытный пасечник', 'Тотем «Пугало»: птицы повадились на цветы'] },
-      { level: 11, xp: 14500,  rewards: { coins: 800, jelly: 4 }, unlocks: ['Липа мелколистная'] },
-      { level: 12, xp: 20500,  rewards: { coins: 1050, jelly: 4 }, unlocks: ['Почёт в усадьбе'] },
-      { level: 13, xp: 28500,  rewards: { coins: 1350, jelly: 5 }, unlocks: ['Запасы для пасеки'] },
-      { level: 14, xp: 39000,  rewards: { coins: 1750, jelly: 5 }, unlocks: ['Душица'] },
-      { level: 15, xp: 53000,  rewards: { coins: 2200, jelly: 5 }, unlocks: ['Шалфей луговой', 'Звание: Мастер медосбора'] },
-      { level: 16, xp: 71000,  rewards: { coins: 2800, jelly: 6 }, unlocks: ['Чабрец'] },
-      { level: 17, xp: 94000,  rewards: { coins: 3500, jelly: 6 }, unlocks: ['Запасы для пасеки'] },
-      { level: 18, xp: 123000, rewards: { coins: 4400, jelly: 6 }, unlocks: ['Запасы для пасеки'] },
-      { level: 19, xp: 160000, rewards: { coins: 5500, jelly: 7 }, unlocks: ['Запасы для пасеки'] },
-      { level: 20, xp: 210000, rewards: { coins: 7500, jelly: 10 }, unlocks: ['Звание: Хранитель Усадьбы Плетнево'] }
+      { level: 2,  xp: 85,     rewards: { coins: 35, jelly: 1, seeds: { donnik: 3 } }, unlocks: ['Донник жёлтый', 'Тёплый дождик', 'Маточное молочко в Лавке', 'Клумбы 3 уровня'] },
+      { level: 3,  xp: 260,    rewards: { coins: 60, jelly: 2 }, unlocks: ['Заливной луг', 'Василёк синий', 'Клумбы 4 уровня'] },
+      { level: 4,  xp: 560,    rewards: { speed: 1, coins: 90, jelly: 2 }, unlocks: ['Эспарцет', 'Ароматная подкормка', 'Помощник-сборщик: автосбор мёда', 'Воск в Лавке за монеты'] },
+      { level: 5,  xp: 1050,   rewards: { speed: 1, coins: 140, jelly: 2 }, unlocks: ['Гречишное поле', 'Гречиха и гречишный мёд', 'Блестящие клумбы 5 уровня'] },
+      { level: 6,  xp: 1800,   rewards: { speed: 1, coins: 190, jelly: 2 }, unlocks: ['Медвежья берлога и оборона пасеки'] },
+      { level: 7,  xp: 2900,   rewards: { speed: 1, coins: 260, jelly: 3 }, unlocks: ['Горчица белая'] },
+      { level: 8,  xp: 4500,   rewards: { speed: 1, coins: 350, jelly: 3 }, unlocks: [] },
+      { level: 9,  xp: 6800,   rewards: { speed: 1, coins: 460, jelly: 3 }, unlocks: ['Синяк обыкновенный'] },
+      { level: 10, xp: 10000,  rewards: { speed: 2, coins: 600, jelly: 4 }, unlocks: ['Звание: Опытный пасечник'] },
+      { level: 11, xp: 14500,  rewards: { speed: 2, coins: 800, jelly: 4 }, unlocks: ['Подсолнечник'] },
+      { level: 12, xp: 20500,  rewards: { speed: 2, coins: 1050, jelly: 4 }, unlocks: ['Птицы над цветами и тотем «Пугало»'] },
+      { level: 13, xp: 28500,  rewards: { speed: 2, coins: 1350, jelly: 5 }, unlocks: ['Мелисса'] },
+      { level: 14, xp: 39000,  rewards: { speed: 2, coins: 1750, jelly: 5 }, unlocks: [] },
+      { level: 15, xp: 53000,  rewards: { speed: 2, coins: 2200, jelly: 5 }, unlocks: ['Мордовник шароголовый', 'Звание: Мастер медосбора'] },
+      { level: 16, xp: 71000,  rewards: { speed: 3, coins: 2800, jelly: 6 }, unlocks: [] },
+      { level: 17, xp: 94000,  rewards: { speed: 3, coins: 3500, jelly: 6 }, unlocks: ['Ива козья'] },
+      { level: 18, xp: 123000, rewards: { speed: 3, coins: 4400, jelly: 6 }, unlocks: [] },
+      { level: 19, xp: 160000, rewards: { speed: 3, coins: 5500, jelly: 7 }, unlocks: [] },
+      { level: 20, xp: 210000, rewards: { speed: 3, coins: 7500, jelly: 10 }, unlocks: ['Звание: Хранитель Усадьбы Плетнево'] }
     ],
 
     /* Квесты: 7 обучающих (по порядку), 5 ежедневных, 6 сюжетных */
@@ -3418,7 +3531,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         id: 'story_terr_3',
         group: 'story',
         name: 'Хозяин округи',
-        desc: 'Открой 3 территории (включая Усадьбу).',
+        desc: 'Открой Заливной луг и Гречишное поле.',
         goal: { type: 'unlock', target: 3 },
         reward: { coins: 260, xp: 160, jelly: 3 }
       },
@@ -3450,10 +3563,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         id: 'story_all_terr',
         group: 'story',
         name: 'Вся усадьба Плетнёво',
-        desc: 'Открой все пять участков вокруг усадьбы.',
+        desc: 'Открой все участки, включая три за покупку мёда.',
         goal: { type: 'unlock', target: 6 },
         reward: { coins: 1200, xp: 600, jelly: 8 }
-      }
+      },
+      { id: 'story_upgrade_50', group: 'story', name: 'Цветущий луг', desc: 'Сделай 50 улучшений клумб и ульев.', goal: { type: 'upgrade', target: 50 }, reward: { coins: 3000, wax: 60, jelly: 5 } },
+      { id: 'story_honey_1000', group: 'story', name: 'Тонна мёда', desc: 'Собери 1 000 кг мёда.', goal: { type: 'collect_kg', target: 1000 }, reward: { coins: 5000, speed: 3, jelly: 6 } },
+      { id: 'story_lvl_15', group: 'story', name: 'Мастер медосбора', desc: 'Достигни 15-го уровня пасеки.', goal: { type: 'level', target: 15 }, reward: { coins: 12000, speed: 4, jelly: 8 } },
+      { id: 'story_honey_10000', group: 'story', name: 'Медовый обоз', desc: 'Собери 10 000 кг мёда.', goal: { type: 'collect_kg', target: 10000 }, reward: { coins: 40000, speed: 6, jelly: 10 } },
+      { id: 'story_lvl_20', group: 'story', name: 'Хранитель Усадьбы', desc: 'Достигни 20-го уровня пасеки.', goal: { type: 'level', target: 20 }, reward: { coins: 100000, speed: 10, jelly: 15 } }
     ],
 
     /* 4 сезонных события */
@@ -4331,6 +4449,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   function sanitizeFishing(s,o){
     var f=s.fishing,i=function(v,a,b){return Math.max(a,Math.min(b,Math.floor(num(v,a))))};
     f.kg=Math.max(0,Math.min(1e9,num(o.kg,0)));f.caught=i(o.caught,0,1e9);f.rod=i(o.rod,0,5);f.line=i(o.line,0,4);f.bait=i(o.bait,0,3);
+    if(isObj(o.demo)){f.demo={l:i(o.demo.l,0,5),n:Math.max(0,Math.min(1e4,num(o.demo.n,0))),k:Array.isArray(o.demo.k)?o.demo.k.filter(function(k){return typeof k==='string'&&/^[a-z]{2,12}$/.test(k)}).slice(0,16):[]}}
     ['log','best'].forEach(function(g){if(isObj(o[g]))Object.keys(o[g]).forEach(function(k){var v=num(o[g][k],0);if(/^[a-z]{2,12}$/.test(k)&&v>0&&v<1e9)f[g][k]=g==='log'?Math.floor(v):v})});
   }
 
@@ -4363,8 +4482,9 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       flight:{level:1,best:0},
       hut:hutDefaults(),
       depot:{lvl:1,combs:0,load:{},jobs:[],sent:0,earned:0,auto:0,rail:{lvl:1,story:0,trips:0,kg:0,earned:0,job:null}},
-      fishing:{kg:0,caught:0,rod:0,line:0,bait:0,log:{},best:{}},
+      fishing:{kg:0,caught:0,rod:0,line:0,bait:0,log:{},best:{},demo:{l:0,n:0,k:[]}},
       friends:[],
+      games:{lake:false,flight:false,fish:false},
       gifts:{},
       bees: { owned: {}, hatches: 0, pity: 0, rise: 0 },
       bears: { slots: {}, done: {}, raids: 0, wins: 0, losses: 0, wave: 0 },
@@ -4502,7 +4622,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       const r=o.lake.round;
       if(isObj(r)&&Array.isArray(r.board)&&r.board.length===49&&r.board.every(n=>Number.isInteger(n)&&n>=0&&n<6)
         &&Number.isInteger(r.left)&&r.left>=0&&r.left<=30&&Number.isSafeInteger(r.score)&&r.score>=0){
-        s.lake.round={board:r.board,left:r.left,score:r.score,won:r.won===true};
+        s.lake.round={board:r.board,left:r.left,score:r.score,won:r.won===true};if(r.won===true&&num(r.prize,0)>0)s.lake.round.prize=Math.floor(Math.min(1e7,num(r.prize,0)));
       }
     }
     if(Array.isArray(o.friends))s.friends=o.friends.filter(function(f){return isObj(f)&&typeof f.n==='string'&&typeof f.code==='string'&&/^[zj][A-Za-z0-9_-]{8,20000}$/.test(f.code)}).slice(0,20)
@@ -4515,6 +4635,9 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       s.flight.level=Math.max(1,Math.min(100000,Math.floor(num(o.flight.level,1))));
       s.flight.best=Math.max(0,Math.min(40,Math.floor(num(o.flight.best,0))));
     }
+    // кто уже играл в мини-игры до того, как их привязали к участкам, доступ не теряет
+    var gm=isObj(o.games)?o.games:null,fi=isObj(o.fishing)?o.fishing:{};
+    s.games={lake:gm?gm.lake===true:s.lake.level>1||!!s.lake.round,flight:gm?gm.flight===true:s.flight.level>1||s.flight.best>0,fish:gm?gm.fish===true:s.fishing.caught>0||s.fishing.kg>0||s.fishing.rod>0||s.fishing.line>0};
     if(isObj(o.map.cleared))Object.keys(o.map.cleared).forEach(k=>{if(/^\d+,\d+$/.test(k)&&o.map.cleared[k]===true)s.map.cleared[k]=true});
     if (isObj(o.map.receipts)) {
       ['les','lipovaya','gory'].forEach(function(id){
@@ -4710,7 +4833,29 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     return Array.isArray(h.levels) && h.levels.length ? h.levels : [{ lvl: 1, cap: 5, rateMul: 1, upgrade: null }];
   }
   function hiveLevelDef(lvl) { var L = hiveLevels(); return L[Math.max(0, Math.min(L.length - 1, lvl - 1))]; }
-  function rank(id){return Math.max(0,Math.min(5,S.map.unlocked.indexOf(id)))}
+  /** Наценка за новые земли: считаются только участки за игру, подаренный за покупку мёда цены не поднимает */
+  function rank(id){
+    var d=territoryDef(id);if(d&&d.grams)return S.map.unlocked.indexOf(id)>0?1:0;
+    return Math.max(0,Math.min(5,S.map.unlocked.filter(function(v){var t=territoryDef(v);return t&&!t.grams}).indexOf(id)));
+  }
+  /** Мини-игра открыта целиком, если куплен её участок (или игрок начал её раньше). Без покупки доступны первые demoLevels уровней */
+  function gameInfo(id){
+    var z=(D().territories||[]).find(function(t){return t.game===id});
+    var full=!z||isUnlocked(z.id)||!!(S.games&&S.games[id]),n=Math.floor(num(econ().demoLevels,0));
+    // пройдено уровней: у выигранного раунда на озере номер ещё прежний
+    var done=id==='fish'?S.fishing.demo.l:id==='lake'?S.lake.level-1+(S.lake.round&&S.lake.round.won?1:0):S.flight.level-1;
+    done=Math.max(0,Math.min(n,done));
+    return {ok:full||done<n,full:full,done:done,total:n,field:z||null};
+  }
+  /** Большая пасека собирает тонны: опыт за килограмм мягко убывает с уровнем, чтобы последние уровни не пролетали */
+  function kgXp(){var l=S.player.level-1;return 1/(1+num(econ().xpFade,0)*l*l)}
+  function growMul(k){var l=S.player.level-1;return 1+num(econ()[k],0)*l*l}
+  /** Монеты за мини-игру с учётом уровня пасеки */
+  function gameCoins(n){return Math.round(n*growMul('gameGrow'))}
+  function questReward(d){
+    if(d.group!=='daily'||!d.reward||!d.reward.coins)return d.reward;
+    return Object.assign({},d.reward,{coins:Math.round(d.reward.coins*growMul('dailyGrow')/5)*5});
+  }
   function hiveCost(x,y) {
     var base=(D().hive||{}).cost||{coins:50},land=territoryAtRaw(x,y);
     if(!land||!econ().fieldPrices)return base;
@@ -5072,13 +5217,28 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     if (ev) { eventState(ev); if (!quiet) emit('event:started', { id: ev.id }); }
     refreshAbsolute();
   }
+  /* Помощник-сборщик: каждую секунду обходит пятую часть ульев, полный круг за 5 секунд */
+  var sweepNo = 0;
+  function autoPaused() { return num(seasonDef().flowMul, 1) <= 0; }
+  function autoCollect(all) {
+    var n = 0, i = 0; sweepNo++;
+    Object.keys(S.map.tiles).forEach(function (k) {
+      var t = S.map.tiles[k]; if (t.kind !== 'hive') return;
+      if (!all && i++ % 5 !== sweepNo % 5) return;
+      if (t.broken || t.stored < 0.05) return;
+      var p = unkey(k); collectAt(p.x, p.y, t, true); n++;
+    });
+    if (n) { resChanged(); changed('collect'); }
+    return n;
+  }
   /** один подшаг, не пересекающий границу сезона */
   function substep(dt, gained) {
     var sd = seasonDef();
     for (var b in S.boosts) {
       var bo = S.boosts[b];
+      if (b === 'auto' && (quiet || autoPaused())) continue; // без игрока, при пропуске времени и зимой время сборщика не тратится
       bo.left -= dt;
-      if (bo.left <= 0) { delete S.boosts[b]; dirty(); }
+      if (bo.left <= 0) { delete S.boosts[b]; dirty(); if (b === 'auto') { autoCollect(true); emit('toast', { text: 'Помощник-сборщик закончил работу', type: 'info' }); } }
     }
     stepPlants(dt, sd);
     var any = stepHives(dt, gained);
@@ -5112,7 +5272,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     S.stats.playSec += dt;
     if (advance(dt, 1, null)) changedPending = true;
     autoAcc += dt;
-    if (autoAcc >= 1) { autoAcc = 0; if (S.depot.jobs.length) depotArrivals(); if (S.depot.rail.job) railArrival(); autoStep(); }
+    if (autoAcc >= 1) { autoAcc = 0; if (S.depot.jobs.length) depotArrivals(); if (S.depot.rail.job) railArrival(); autoStep(); if (S.boosts.auto) autoCollect(); }
     changedAcc += dt;
     if (changedAcc >= 0.25) { changedAcc = 0; if (changedPending) changed('tick'); }
   }
@@ -5133,7 +5293,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     if (edit) return fail('Сначала закончи расстановку');
     coins = Math.floor(num(coins, 1));
     if (coins < 1) return fail('Сколько монет потратить?');
-    if ((S.res.speed || 0) < coins) return fail('Не хватает монет ускорения: их дают за победы на Лесном озере');
+    if ((S.res.speed || 0) < coins) return fail('Не хватает монет ускорения: их дают за новые уровни и за победы в «Три в ряд»');
     S.res.speed -= coins;
     var sec = coins * SKIP_SEC, honey = {}, wax = S.res.wax, lvl = S.player.level, sid = S.cal.seasonIdx, left = sec, before = S.res.coins;
     var take = function () {
@@ -5391,7 +5551,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       Object.keys(j.items).forEach(function (id) { var g = goodDef(id); if (g && g.kind === 'honey') { kg += j.items[id]; track('sell_kg', j.items[id], id); } });
     });
     S.res.coins += coins; S.stats.coinsEarned += coins; S.stats.sold += kg; S.depot.earned += coins;
-    addXp(kg * xpCfg('sellPerKg'));
+    addXp(kg * xpCfg('sellPerKg') * kgXp());
     resChanged(); sfx('coin'); changed('depot');
     emit('depot:arrived', { coins: coins, count: done.length });
   }
@@ -5443,7 +5603,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     Object.keys(j.items).forEach(function (id) { kg += j.items[id]; track('sell_kg', j.items[id], id); });
     r.kg += kg; r.earned += j.coins;
     S.res.coins += j.coins; S.stats.coinsEarned += j.coins; S.stats.sold += kg; S.depot.earned += j.coins;
-    addXp(kg * xpCfg('sellPerKg'));
+    addXp(kg * xpCfg('sellPerKg') * kgXp());
     resChanged(); sfx('coin'); changed('rail'); emit('rail:arrived', { coins: j.coins, kg: kg });
   }
   function upgradeDepot() {
@@ -5627,7 +5787,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   function questsList() {
     return (D().quests || []).map(function (d) {
       var q = qState(d.id);
-      return { def: d, progress: q.progress, target: goalTarget(d.goal), done: q.done, claimed: q.claimed, active: questActive(d) };
+      return { def: d.group === 'daily' ? Object.assign({}, d, { reward: questReward(d) }) : d, progress: q.progress, target: goalTarget(d.goal), done: q.done, claimed: q.claimed, active: questActive(d) };
     });
   }
   function activeEvent() {
@@ -5731,6 +5891,25 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     changed('upgrade');
     return { ok: true, lvl: t.lvl };
   }
+  /** Пересадить клумбу на другой цветок: уровень остаётся, доплата только за разницу в цене */
+  function replantCost(x, y, id) {
+    var t = tileAt(x, y), a = t && plantDef(t.id), b = plantDef(id); if (!a || !b) return null;
+    var pack = (D().shop || []).find(function (d) { return d.type === 'seed' && d.ref === id; }), sum = 0;
+    for (var l = 1; l < (t.lvl || 1); l++) sum += Math.max(0, plantUpCost({ id: id, lvl: l }).coins - plantUpCost({ id: t.id, lvl: l }).coins);
+    return { coins: (pack ? seedCost(pack, 1).coins : b.cost.coins) + Math.round(sum / 2) };
+  }
+  function replant(x, y, id) {
+    var t = tileAt(x, y), d = plantDef(id), c = replantCost(x, y, id);
+    if (!t || t.kind !== 'plant' || !d || !c) return fail('Здесь нечего пересаживать');
+    if (t.id === id) return fail('Этот цветок уже растёт здесь');
+    if (num(d.reqLevel, 1) > S.player.level) return fail('Откроется на ' + d.reqLevel + ' уровне');
+    var z = territoryAtRaw(x, y); if (d.territory && (!z || d.territory !== z.id)) return fail(d.name + ' растёт только на своём участке');
+    if (!canAfford(c)) return fail(lackReason(c));
+    pay(c); t.id = id; t.age = 0; t.stage = 0; t.bloomT = 0; S.stats.planted += 1;
+    dirty(); track('plant', 1, id); addXp(xpCfg('plant'));
+    tileChanged(x, y); resChanged(); sfx('plant'); changed('plant');
+    return { ok: true, lvl: t.lvl || 1 };
+  }
   function upgrade(x, y) {
     var t = tileAt(x, y);
     if (!t || t.kind !== 'hive') return fail('Здесь нет улья');
@@ -5751,7 +5930,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     changed('upgrade');
     return { ok: true, lvl: t.lvl };
   }
-  function collectAt(x, y, t) {
+  function collectAt(x, y, t, soft) {
     var amount = t.stored;
     var mixKeys = Object.keys(t.mix || {});
     var given = {};
@@ -5773,8 +5952,8 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     if (waxPer > 0) S.res.wax += amount * waxPer;
     var bonus = queenBonus(t.queen, t.ql);
     var xpm = (bonus && bonus.type === 'xp' ? bonus.value : 0) + guest().xp;
-    addXp(amount * xpCfg('perKg') * xpm);
-    if (!quiet) emit('honey:collected', { x: x, y: y, amount: amount, sort: dom, bySort: given });
+    addXp(amount * xpCfg('perKg') * xpm * kgXp());
+    if (!quiet && !soft) emit('honey:collected', { x: x, y: y, amount: amount, sort: dom, bySort: given });
     fx('honey', x, y, '+' + fmt(amount) + ' кг');
     tileChanged(x, y);
     return { amount: amount, sort: dom, bySort: given };
@@ -5893,6 +6072,9 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       pay(cost);
       if(d.id==='boost_jelly'){S.jellyBought+=qty;out.reward=grant({jelly:qty})}
       else out.reward = grant(d.give || { jelly: 2 * qty });
+    } else if (d.type === 'boost' && d.ref === 'wax_pack') {
+      if (qty > 999) return fail('Не больше 999 за раз');
+      pay(cost); out.reward = grant({ wax: d.give.wax * qty });
     } else if (d.type === 'boost' && d.ref === 'instant_bloom') {
       var sid = seasonDef().id, n2 = 0;
       Object.keys(S.map.tiles).forEach(function (k) {
@@ -5912,7 +6094,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       stepPlants(0, seasonDef());
       out.bloomed = n2;
     } else if (d.type === 'boost') {
-      var kind = d.ref === 'grow' || d.ref === 'rate' ? d.ref : (d.boost || 'rate');
+      var kind = d.ref === 'grow' || d.ref === 'rate' || d.ref === 'auto' ? d.ref : (d.boost || 'rate');
       pay(cost);
       var b = S.boosts[kind];
       var dur = Math.max(1, num(d.durSec, 300)) * qty;
@@ -5943,7 +6125,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     S.stats.coinsEarned += coins;
     S.stats.sold += kg;
     track('sell_kg', kg, sortId);
-    addXp(kg * xpCfg('sellPerKg'));
+    addXp(kg * xpCfg('sellPerKg') * kgXp());
     resChanged(); sfx('coin'); changed('sell');
     return { ok: true, kg: kg, coins: coins };
   }
@@ -6050,7 +6232,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       var left = (D().quests || []).some(function (x) { return x.group === 'tutorial' && !qState(x.id).claimed; });
       if (!left) S.tutorial.done = true;
     }
-    var rew = grant(d.reward);
+    var rew = grant(questReward(d));
     refreshAbsolute();
     sfx('coin'); changed('quest');
     return { ok: true, reward: rew };
@@ -6176,7 +6358,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     stageNames: STAGE_NAMES, rarityNames: RARITY_NAMES,
     plant: g(plant), build: g(build), upgrade: g(upgrade), upgradePlant: g(upgradePlant), collect: g(collect), collectAll: g(collectAll), remove: g(remove),
     unlockTerritory: g(unlockTerritory), buy: g(buy), buildTotem: g(buildTotem), totemInfo: g(totemInfo), upgradeTotem: g(upgradeTotem), guardAt: g(guardAt), peckPlant: g(peckPlant),
-    loyalty: g(loyalty),
+    autoPaused: g(autoPaused), loyalty: g(loyalty), gameInfo: g(gameInfo), gameCoins: g(gameCoins), replant: g(replant), replantCost: g(replantCost), fieldRank: g(rank),
     depotInfo: g(depotInfo), railInfo: g(railInfo), railStory: g(railStory), railSend: g(railSend), railUpgrade: g(railUpgrade), depotLoad: g(depotLoad), depotFill: g(depotFill), packCombs: g(packCombs), depotSend: g(depotSend), upgradeDepot: g(upgradeDepot),
     setAuto: g(setAuto), setAutoAll: g(setAutoAll), setDepotAuto: g(setDepotAuto), autoStatus: g(autoStatus), lackReason: g(lackReason), redeem: g(redeem),
     hatch: g(hatch), hatchCost: g(hatchCost), hatchPick: g(hatchPick), mergeQueens: g(mergeQueens), bonusText: g(bonusText),
@@ -10097,11 +10279,13 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   var BOAT={x:-50,y:4};
   var lakeX=-315,lakeY=12,lakePin={x:-500,y:-500},fishPin={x:-500,y:-500},fishOn=false;
   R._lakeBoat=function(){return worldToScreen(lakeX+BOAT.x-6,lakeY+BOAT.y+4,{x:0,y:0})};
+  function gameOn(id){try{return PL.game.gameInfo(id).ok}catch(e){return true}}
+  function demoText(id){try{var i=PL.game.gameInfo(id);return i.full?'':i.done?'Демо: '+(i.done+1)+' из '+i.total+'  ›':'Демо: '+i.total+' уровней  ›'}catch(e){return ''}}
   R.visitLake=function(){
     var z=clamp(Math.min(vw/382,(vh-150)/254),zMin,1.55);
     userMoved=true;vel.x=vel.y=0;
     tween={fx:cam.x,fy:cam.y,fz:cam.z,tx:lakeX,ty:lakeY+37,tz:z,t:0,dur:.65};
-    PL.bus.emit('toast',{type:'info',text:gstate().player.level<2?'Три в ряд откроется на 2-м уровне пасечника':'Нажми на озеро: три в ряд. На лодку: рыбалка'});
+    PL.bus.emit('toast',{type:'info',text:gameOn('lake')||gameOn('fish')?'Нажми на озеро: три в ряд. На лодку: рыбалка':'Демо пройдено. Дальше озеро откроют «Липовая аллея» и «Горный склон»'});
   };
   function paintLake(){
     if(Math.abs(cam.x-lakeX)>vw/(2*cam.z)+200||Math.abs(cam.y-lakeY)>vh/(2*cam.z)+230)return;
@@ -10210,8 +10394,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     var z=clamp(Math.min(vw/382,(vh-150)/254),zMin,1.55);
     userMoved=true;vel.x=vel.y=0;
     tween={fx:cam.x,fy:cam.y,fz:cam.z,tx:flightX,ty:flightY+37,tz:z,t:0,dur:.65};
-    var lv=PL.flight?PL.flight.UNLOCK:3;
-    PL.bus.emit('toast',{type:'info',text:gstate().player.level<lv?'Медовый полёт откроется на '+lv+'-м уровне пасечника':'Нажми на поляну, чтобы играть'});
+    PL.bus.emit('toast',{type:'info',text:gameOn('flight')?'Нажми на поляну, чтобы играть':'Демо пройдено. Дальше поляну откроет «Опушка леса»'});
   };
   function paintFlight(){
     if(Math.abs(cam.x-flightX)>vw/(2*cam.z)+200||Math.abs(cam.y-flightY)>vh/(2*cam.z)+230)return;
@@ -10304,7 +10487,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   /** всё, что стоит у дороги за краем пасеки, в своём порядке по глубине */
   function bearYard(){
     var B=PL.bears,A=PL.bearArt;if(!B||!A||!bearsNear())return;
-    var v=B.view(),list=[{y:B.DEN.y-6,f:function(){A.put(ctx,'den',B.DEN.x,B.DEN.y+24,186,.5,.98)}}],lock=gstate().player.level<B.LVL;
+    var v=B.view(),list=[{y:B.DEN.y-6,f:function(){A.put(ctx,'den',B.DEN.x,B.DEN.y+24,186,.5,.98)}}],lock=B.early();
     Object.keys(B.SLOTS).forEach(function(k){var q=B.SLOTS[k];list.push({y:v.slots[k]?q.y:q.y-40,f:function(){A.slot(ctx,k,v.slots[k],q,time,P,lock)}})});
     for(var i=0;i<16;i++){(function(i){var side=i%2?1:-1,t=(i+.5)/16,p=PL.heroPath.at(B.ROAD,B.ROAD.len*t),l=Math.hypot(p.dx,p.dy)||1,o=(82+S.hash(i,21)*18)*side,x=p.x-p.dy/l*o,y=p.y+p.dx/l*o*.8;
       if(y<676||Math.hypot(x-B.DEN.x,y-B.DEN.y)<112||Object.keys(B.SLOTS).some(function(k){var q=B.SLOTS[k];return Math.hypot(x-q.x,(y-q.y)*1.3)<58}))return;list.push({y:y,f:function(){woodlandTree(ctx,x,y,P,S.hash(i,5),.7+S.hash(i,9)*.5)}})})(i)}
@@ -10505,30 +10688,32 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     var x=flightPin.x,y=flightPin.y;
     if(x<-75||x>vw+75||y<-25||y>vh+25)return;
     ctx.save();ctx.translate(x,y);
-    const locked=gstate().player.level<(PL.flight?PL.flight.UNLOCK:3);
+    const locked=!gameOn('flight');
     ctx.beginPath();ctx.roundRect(-65,-21,130,42,11);
     ctx.fillStyle=locked?'#79512c':'#6a4a12';ctx.fill();
     ctx.strokeStyle='#f6cc81';ctx.lineWidth=2;ctx.stroke();
     ctx.textAlign='center';ctx.fillStyle='#fff8e6';ctx.font='800 14px Nunito,sans-serif';ctx.fillText('Лесная поляна',0,-3);
-    ctx.fillStyle='#ffda92';ctx.font='800 12px Nunito,sans-serif';ctx.fillText(locked?'Со 3 уровня':'Медовый полёт  ›',0,13);ctx.restore();
+    ctx.fillStyle='#ffda92';ctx.font='800 12px Nunito,sans-serif';ctx.fillText(locked?'Опушка леса':demoText('flight')?demoText('flight'):'Медовый полёт  ›',0,13);ctx.restore();
   }
   function fishLabel(){
-    fishOn=false;if(!PL.fishing||cam.z<.86||gstate().player.level<PL.fishing.LVL)return;
+    fishOn=false;if(!PL.fishing||cam.z<.86)return;
     fishOn=true;worldToScreen(lakeX+BOAT.x,lakeY+BOAT.y+34,fishPin);var x=fishPin.x,y=fishPin.y;if(x<-75||x>vw+75||y<-25||y>vh+25)return;
-    ctx.save();ctx.translate(x,y);ctx.beginPath();ctx.roundRect(-55,-15,110,30,10);ctx.fillStyle='#124e51';ctx.fill();ctx.strokeStyle='#f6cc81';ctx.lineWidth=2;ctx.stroke();
-    ctx.textAlign='center';ctx.fillStyle='#ffda92';ctx.font='800 14px Nunito,sans-serif';ctx.fillText('Рыбалка  ›',0,1);ctx.restore();
+    var fo=gameOn('fish'),dt=fo?demoText('fish'):'';
+    ctx.save();ctx.translate(x,dt?y-12:y);ctx.beginPath();ctx.roundRect(-59,-15,118,dt?38:30,10);ctx.fillStyle=fo?'#124e51':'#79512c';ctx.fill();ctx.strokeStyle='#f6cc81';ctx.lineWidth=2;ctx.stroke();
+    ctx.textAlign='center';ctx.fillStyle='#ffda92';ctx.font='800 14px Nunito,sans-serif';if(!fo){ctx.beginPath();ctx.roundRect(-41,-2,10,8,2);ctx.fill();ctx.beginPath();ctx.arc(-36,-2,3.4,Math.PI,TAU);ctx.lineWidth=1.6;ctx.strokeStyle='#ffda92';ctx.stroke()}ctx.fillText(fo&&!dt?'Рыбалка  ›':'Рыбалка',fo?0:8,1);
+    if(dt){ctx.font='800 12px Nunito,sans-serif';ctx.fillText(dt,0,16)}ctx.restore();
   }
   function lakeLabel(){
     worldToScreen(lakeX-22,lakeY+88,lakePin);
     var x=lakePin.x,y=lakePin.y;
     if(x<-75||x>vw+75||y<-25||y>vh+25)return;
     ctx.save();ctx.translate(x,y);
-    const locked=gstate().player.level<2;
+    const locked=!gameOn('lake');
     ctx.beginPath();ctx.roundRect(-65,-21,130,42,11);
     ctx.fillStyle=locked?'#79512c':'#124e51';ctx.fill();
     ctx.strokeStyle='#f6cc81';ctx.lineWidth=2;ctx.stroke();
     ctx.textAlign='center';ctx.fillStyle='#fff8e6';ctx.font='800 14px Nunito,sans-serif';ctx.fillText('Лесное озеро',0,-3);
-    ctx.fillStyle='#ffda92';ctx.font='800 12px Nunito,sans-serif';ctx.fillText(locked?'Со 2 уровня':fishOn?'Три в ряд  ›':'Два занятия  ›',0,13);ctx.restore();
+    ctx.fillStyle='#ffda92';ctx.font='800 12px Nunito,sans-serif';ctx.fillText(locked?'Липовая аллея':demoText('lake')?demoText('lake'):fishOn?'Три в ряд  ›':'Два занятия  ›',0,13);ctx.restore();
   }
   function drawForest(){
     var x=cam.x-vw/(2*cam.z)-2,y=cam.y-(vh+UI_TOP-UI_BOTTOM)/(2*cam.z)-2;
@@ -10777,7 +10962,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       var u = r.x + r.w / 2, v = r.y + r.h / 2;
       worldToScreen(cellX(u, v), cellY(u, v), tmpPt);
       if (tmpPt.x < -80 || tmpPt.x > vw + 80 || tmpPt.y < -40 || tmpPt.y > vh + 60) continue;
-      var sub = t.def.grams ? '1 000 г · +3%' : (t.def.reqLevel > lvl ? 'Ур. ' + t.def.reqLevel : fmt(t.def.cost.coins) + ' мон.') + ' · +2%';
+      var sub = t.def.grams ? '1 кг мёда · ' + t.def.gameName : (t.def.reqLevel > lvl ? 'Ур. ' + t.def.reqLevel : fmt(t.def.cost.coins) + ' мон.') + ' · +2%';
       var yoff = t.anim > 0 ? (1 - t.fog) * 20 : 0;
       // На общем плане разведём соседние указатели в пределах их участков.
       var offset = Math.max(0, (148 * s - 320 * cam.z) / 2);
@@ -12110,6 +12295,13 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       '<path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z" fill="#9B8AD6"/>' +
       '</svg>',
 
+    autohoney:
+      '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<path d="M3.5 12a8.5 8.5 0 0 1 14.6-5.9M20.5 12a8.5 8.5 0 0 1-14.6 5.9" stroke="#3E7D3A" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M18.9 2.6v4.2h-4.2M5.1 21.4v-4.2h4.2" stroke="#3E7D3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M12 7.3l4 2.3v4.8l-4 2.3-4-2.3V9.6l4-2.3Z" fill="#F2AE22" stroke="#8A4B10" stroke-width="1.4" stroke-linejoin="round"/>' +
+      '</svg>',
+
     upgrade:
       '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
       '<path d="M12 19V5M6.5 10.5L12 5l5.5 5.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>' +
@@ -12221,6 +12413,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     if (rew.xp) parts.push('<span class="chip chip--ok num">+' + PL.util.fmt(rew.xp) + ' XP</span>');
     if (rew.wax) parts.push('<span class="chip chip--ok num">+' + PL.util.fmt(rew.wax) + ' ' + UI.icon('wax') + '</span>');
     if (rew.jelly) parts.push('<span class="chip chip--ok num">+' + PL.util.fmt(rew.jelly) + ' ' + UI.icon('jelly') + '</span>');
+    if (rew.speed) parts.push('<span class="chip chip--ok num">+' + PL.util.fmt(rew.speed) + ' ' + (UI.speedIcon || '') + ' ускорение</span>');
     if (rew.seeds) {
       var plants = (PL.data && PL.data.plants) || {};
       Object.keys(rew.seeds).forEach(function (pid) {
@@ -12270,7 +12463,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
 
   var rootEl = null;
   var honeyPopoverOpen = false, seasonPopoverOpen = false, speedOpen = false;
-  var BOOST = { grow: ['Дождик', 'рост цветов'], rate: ['Подкормка', 'сбор мёда'] };
+  var BOOST = { grow: ['Дождик', 'рост цветов'], rate: ['Подкормка', 'сбор мёда'], auto: ['Автосбор', 'помощник собирает мёд со всех ульев'] };
   UI.clock = function (s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   var SPEED_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#5cc3d6" stroke="#1d6f86" stroke-width="1.8"/><circle cx="12" cy="12" r="7" fill="none" stroke="#c9f3f7" stroke-width="1.2"/><path d="M7 8l5 4-5 4zM12.500 8l5 4-5 4z" fill="#fff" stroke="#1d6f86" stroke-width=".8" stroke-linejoin="round"/></svg>';
   UI.speedIcon = SPEED_SVG;
@@ -12375,7 +12568,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       (bears ? '<button type="button" class="strip-btn' + (bears.alert ? ' is-alert' : '') + '" data-hud-action="bears" aria-label="Оборона от медведей">' + bears.icon + '<span>' + bears.text + '</span></button>' : '') +
       (birds ? '<span class="strip-btn is-alert" role="status">' + birds.icon + '<span>Птицы: ' + birds.n + '</span></span>' : '') +
       Object.keys(BOOST).filter(function (k) { return B[k] && B[k].left > 0; }).map(function (k) {
-        return '<span class="strip-btn strip-boost" title="' + BOOST[k][1] + '">' + UI.icon('sparkles') + '<span>' + BOOST[k][0] + ' +' + Math.round((B[k].mul - 1) * 100) + '%</span><b class="num" data-boost="' + k + '">' + UI.clock(B[k].left) + '</b></span>';
+        return '<span class="strip-btn strip-boost" title="' + BOOST[k][1] + '">' + UI.icon(k === 'auto' ? 'autohoney' : 'sparkles') + '<span>' + BOOST[k][0] + (k === 'auto' ? (PL.game.autoPaused() ? ', пауза' : '') : ' +' + Math.round((B[k].mul - 1) * 100) + '%') + '</span><b class="num" data-boost="' + k + '">' + UI.clock(B[k].left) + '</b></span>';
       }).join('') + '</div>';
   }
   function renderSpeedPopover(state) {
@@ -12570,7 +12763,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
         renderStrip(state) + renderSeasonPopover() + renderHoneyPopover(state) + renderSpeedPopover(state);
     }
 
-    if (ready.count > 0 && !sheetOpen && !placing && (!UI.tutorialActive || UI.tutorialCompact)) {
+    if (ready.count > 0 && !(state.boosts.auto && !PL.game.autoPaused()) && !sheetOpen && !placing && (!UI.tutorialActive || UI.tutorialCompact)) {
       html +=
         '<div class="hud-collect-wrap' + (UI.tutorialActive && UI.tutorialCompact ? ' hud-collect-wrap--raised' : '') + '">' +
           '<button type="button" class="btn-collect-all" data-hud-action="collect-all">' +
@@ -12962,7 +13155,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   }
   UI.qty=(id,cap)=>Math.min(cap||999,amounts[id]||1);UI.qtyBox=qtyBox;UI.maxFor=maxFor;UI.setQty=(id,q)=>{amounts[id]=q};
   function itemCost(it,q){const o={};if(it.id==='boost_jelly'){o.wax=0;for(let i=0;i<q;i++)o.wax+=PL.game.jellyPrice(i);return o}for(const k in it.cost)o[k]=it.cost[k]*q;return o}
-  const itemCap=it=>it.type==='totem'?6:it.id==='boost_grow'||it.id==='boost_rate'?60:999;
+  const itemCap=it=>it.type==='totem'?6:it.id==='boost_grow'||it.id==='boost_rate'?60:it.id==='boost_auto'?12:999;
   /* число в поле: пока печатаешь, цена пересчитывается, поле не прыгает */
   function syncQty(skip){document.querySelectorAll('#sheet [data-qty]').forEach(i=>{if(i!==skip&&i.value!==i.getAttribute('value'))i.value=i.getAttribute('value')})}
   document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('#sheet [data-qty]');if(!i)return;const n=Math.floor(+i.value);if(n>=1){amounts[i.dataset.qty]=Math.min(+i.dataset.cap||999,n);UI.renderSheet();syncQty(i)}});
@@ -12999,12 +13192,12 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       '<div class="card sell-link"><div class="card-row"><div class="card-main"><div class="card-title">Мёд продаём машинами и поездом</div><div class="card-desc">Загрузи кузов на Медовом дворе, выручка приедет с рейсом.</div></div><button type="button" class="btn btn-sm btn-secondary" data-action="open-depot">К машинам</button></div></div>';
 
     if (tab === 'seeds') {
-      html+='<p class="card-desc">Цена указана за выбранное количество. Особые семена дорожают на 25% базовой цены с каждым следующим участком.</p>';
+      html+='<p class="card-desc">Цена указана за выбранное количество. Семена новых участков за игру дороже на 25% и 50%.</p>';
       var fields=PL.data.territories.slice().sort((a,b)=>(state.map.unlocked.indexOf(a.id)+7)%7-(state.map.unlocked.indexOf(b.id)+7)%7);
       for(const land of fields){
         const group=shop.filter(it=>it.type==='seed' && (plants[it.ref].territory||'home')===land.id);
         const number=state.map.unlocked.indexOf(land.id);
-        html+='<div class="section-label">'+(land.id==='home'?'Для всех полей':land.name+(number<0?' · закрыто':' · +'+number*25+'%'))+'</div>';
+        html+='<div class="section-label">'+(land.id==='home'?'Для всех полей':land.name+(number<0?' · закрыто':PL.game.fieldRank(land.id)?' · +'+PL.game.fieldRank(land.id)*25+'%':''))+'</div>';
         html+=group.map(it=>seedCard(it,null)).join('');
       }
     } else if (tab === 'items') {
@@ -13040,7 +13233,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
         html +=
           '<article class="card' + (olocked ? ' card--muted' : '') + '">' +
             '<div class="card-row">' +
-              '<div class="item-thumb">' + (oit.type === 'totem' ? '<img src="' + PL.render.thumb({ kind: 'totem', lvl: 1 }) + '" alt="">' : UI.icon('sparkles')) + '</div>' +
+              '<div class="item-thumb">' + (oit.type === 'totem' ? '<img src="' + PL.render.thumb({ kind: 'totem', lvl: 1 }) + '" alt="">' : UI.icon(oit.icon||'sparkles')) + '</div>' +
               '<div class="card-main">' +
                 '<div class="card-title">' + PL.util.esc(oit.name) + '</div>' +
                 '<div class="card-desc">' + PL.util.esc(oit.desc || '') + '</div>' +
@@ -13408,13 +13601,13 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       '<div class="card-desc">За каждые 1 000 ₽ экономия составит '+info.percent*10+' ₽. Это расчёт в игре, магазин пока не подключён.</div></div>';
     [false,true].forEach(function(paid){
       html+='<h3 class="card-title" style="margin:12px 0 4px">'+(paid?'За покупки · до 9%':'За игру · до 4%')+'</h3>';
-      if(paid)html+='<p class="card-desc" style="margin:0 0 6px">За каждые 1 000 г мёда получи у продавца код на один участок. Выбирай любой из трёх.</p>';
+      if(paid)html+='<p class="card-desc" style="margin:0 0 6px">За каждый 1 кг мёда получи у продавца код на один участок. Участок даёт свои редкие цветы, мини-игру целиком и 3% скидки. Первые '+PL.data.economy.demoLevels+' уровней каждой игры бесплатны.</p>';
       info.zones.filter(z=>!!z.def.grams===paid).forEach(function(z){
         var t=z.def;
         var detail=z.earned?'Учтено в скидке':paid?(z.open?'Земля уже открыта · нужен код для скидки':'1 000 г · ввести код'):'Ур. '+t.reqLevel+' · '+PL.util.fmt(t.cost.coins)+' монет';
         html+='<button type="button" class="card card-row" style="width:100%;display:flex;flex-direction:row;text-align:left;align-items:center;padding:10px;cursor:pointer" data-action="zone" data-id="'+t.id+'">'+
         '<span class="item-thumb" style="width:60px;height:52px;overflow:hidden">'+UI.imgWithFallback('assets/img/terr/'+t.id+'.jpg','',UI.icon('lock'))+'</span>'+
-        '<span class="card-main"><span class="card-title" style="display:block">'+t.name+'</span><span class="card-desc">'+detail+'</span></span>'+
+        '<span class="card-main"><span class="card-title" style="display:block">'+t.name+'</span><span class="card-desc">'+(t.gameName?'Игра «'+t.gameName+'» · ':'')+detail+'</span></span>'+
         '<span class="chip '+(z.earned?'chip--ok':'')+'">+'+t.discount+'%</span></button>';
       });
     });
@@ -13789,13 +13982,38 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       : '<div class="info-banner plant-shiny">' + UI.icon('check') + '<div>Клумба блестит: это высший уровень, нектара ×4,6.</div></div>';
     html = html.replace('<div class="card">' + (panelState.confirmRemoveTile ? '' : ''), '<div class="card">');
     var cut = html.lastIndexOf('<div class="card">');
-    html = html.slice(0, cut) + upHtml + autoCard(x, y, 'plant', info.lvl, 5) + html.slice(cut);
+    html = html.slice(0, cut) + upHtml + replantHtml(x, y, info) + autoCard(x, y, 'plant', info.lvl, 5) + html.slice(cut);
     return { title: pdef.name + (info.lvl > 1 ? ' · ур. ' + info.lvl : ''), subtitle: 'Медонос · клетка ' + x + ', ' + y, body: html };
+  }
+
+  /** Пересадка: уровень клумбы остаётся. Показываем цветы щедрее нынешнего */
+  function replantHtml(x, y, info) {
+    var st = PL.game.getState(), z = PL.game.territoryAt(x, y), all = PL.data.plants, now = all[info.id];
+    var ids = Object.keys(all).filter(function (id) { var p = all[id]; return p.nectar > now.nectar && p.reqLevel <= st.player.level && (!p.territory || (z && z.def.id === p.territory)); })
+      .sort(function (a, b) { return all[b].nectar - all[a].nectar; }).slice(0, 4);
+    if (!ids.length) return '';
+    return '<div class="card replant"><div class="card-title">Пересадить на щедрый цветок</div><div class="card-desc">' + (info.lvl > 1 ? 'Уровень клумбы ' + info.lvl + ' сохранится.' : 'Клетка останется занята, цветок вырастет заново.') + '</div>' +
+      ids.map(function (id) { var c = PL.game.replantCost(x, y, id), p = all[id];
+        return '<button type="button" class="queen-option" data-action="replant" data-x="' + x + '" data-y="' + y + '" data-id="' + id + '"' + (canAfford(c) ? '' : ' disabled') + '><span>' + PL.util.esc(p.name) + '<br><small>Нектара ×' + String(Math.round(p.nectar / now.nectar * 10) / 10).replace('.', ',') + ' · ' + p.seasons.map(function (k) { return UI.SEASON_LABEL[k]; }).join(', ') + '</small></span>' + UI.costChips(c, st.res) + '</button>'; }).join('') + '</div>';
   }
 
   /* =========================================================
      8. ЗАКРЫТАЯ ТЕРРИТОРИЯ (territory)
      ========================================================= */
+  /** Что даёт платный участок: игра и свои цветы */
+  /** Экран конца демо в мини-игре: общий текст и кнопка */
+  UI.demoEnd = function (id) {
+    var i = PL.game.gameInfo(id);
+    return { over: !i.full && i.done >= i.total, tag: function (l) { return i.full ? 'УРОВЕНЬ ' + l : 'ДЕМО ' + Math.min(l, i.total) + ' ИЗ ' + i.total; },
+      text: 'Демо пройдено. С ' + (i.total + 1) + ' уровня играют на участке «' + i.field.name + '», код дают за 1 кг мёда.', btn: 'К участку', go: function () { PL.ui.open('territory', { id: i.field.id }); } };
+  };
+  function fieldGives(t) {
+    if (!t.game) return '';
+    var own = PL.game.gameInfo(t.game).full && !PL.game.getState().map.unlocked.includes(t.id);
+    var pl = Object.keys(PL.data.plants).map(function (id) { return PL.data.plants[id]; }).filter(function (p) { return p.territory === t.id; });
+    return '<div class="card-meta"><span class="chip chip--ok">Мини-игра «' + t.gameName + '»' + (own ? ' · у тебя уже открыта' : '') + '</span><span class="chip">' + PL.data.sorts[pl[0].sort].name + ' мёд</span></div>' +
+      '<div class="card-desc">Цветы участка: ' + pl.map(function (p) { return p.name + (p.reqLevel > 1 ? ' (с ' + p.reqLevel + ' ур.)' : ''); }).join(', ') + '.</div>';
+  }
   function buildTerritory(ctx) {
     var tid = ctx && (ctx.id || ctx.territoryId);
     var territories = (PL.data && PL.data.territories) || [];
@@ -13812,11 +14030,14 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     var back='<button type="button" class="btn btn-secondary btn-full" data-action="all-zones">Все участки и скидка</button>';
     if (zone && (tdef.grams || zone.open)) {
       var content='<div class="card"><div class="modal-art">'+UI.imgWithFallback('assets/img/terr/'+tid+'.jpg',tdef.name,UI.icon('lock'))+'</div>'+
-       '<div class="card-title">Скидка на мёд: +'+tdef.discount+'%</div><div class="card-desc">'+PL.util.esc(tdef.desc)+'</div>';
+       '<div class="card-title">Скидка на мёд: +'+tdef.discount+'%</div><div class="card-desc">'+PL.util.esc(tdef.desc)+'</div>'+fieldGives(tdef);
+      var gi=tdef.game?PL.game.gameInfo(tdef.game):null;
+      if(gi&&!gi.full)content+=gi.ok?'<button type="button" class="btn btn-secondary btn-full" data-action="play-game" data-game="'+tdef.game+'">Попробовать бесплатно: уровень '+(gi.done+1)+' из '+gi.total+'</button>':'<span class="chip chip--ok">Все '+gi.total+' демо-уровней пройдены</span><div class="card-desc">Продолжить игру «'+tdef.gameName+'» с '+(gi.total+1)+' уровня можно с кодом за мёд. Прогресс сохранён.</div>';
       if(zone.earned)content+='<span class="chip chip--ok">Участок открыт · скидка учтена</span>';
       else content+='<div class="card-desc">'+(zone.open?'Старая земля остаётся открытой. Для скидки введи код. ':'')+'Купи 1 000 г мёда «Плетнёво» и попроси код у продавца. Один код действует на один участок. Виртуальный мёд не учитывается.</div>'+
         '<form data-form="receipt" data-id="'+tid+'" style="display:grid;gap:10px"><label for="receipt-code" class="card-title">Код за покупку</label><input class="text-input" id="receipt-code" autocomplete="off" maxlength="24" placeholder="XXXX-XXXX-XXXX" required>'+
         '<button type="submit" class="btn btn-primary btn-full">'+(zone.open?'Получить +3%':'Открыть участок · +3%')+'</button></form>';
+      if(tdef.game&&gi.full)content+='<button type="button" class="btn '+(zone.open?'btn-primary':'btn-secondary')+' btn-full" data-action="play-game" data-game="'+tdef.game+'">Играть: '+tdef.gameName+'</button>';
       return {title:tdef.name,subtitle:tdef.grams?'За покупку мёда':'За игру',body:content+'</div>'+back};
     }
 
@@ -13919,7 +14140,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       UI.renderSheet();
     } else if (act === 'buy') {
       var bq = +btn.dataset.n || 1;
-      handleActionResult(PL.game.buy(btn.getAttribute('data-id'), bq), bq > 1 ? 'Куплено: ' + bq + ' шт.' : 'Покупка в запасе');
+      handleActionResult(PL.game.buy(btn.getAttribute('data-id'), bq), btn.dataset.id === 'boost_auto' ? (PL.game.autoPaused() ? 'Помощник начнёт весной' : 'Помощник собирает мёд') : bq > 1 ? 'Куплено: ' + bq + ' шт.' : 'Покупка в запасе');
       amounts[btn.getAttribute('data-id')] = 1;
       UI.renderSheet();
       UI.renderHud();
@@ -14069,6 +14290,11 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
       var py2 = parseInt(btn.getAttribute('data-y'), 10);
       handleActionResult(PL.game.upgradePlant(px2, py2), 'Клумба улучшена');
       UI.renderSheet();
+    } else if (act === 'replant') {
+      handleActionResult(PL.game.replant(+btn.dataset.x, +btn.dataset.y, btn.dataset.id), 'Клумба пересажена');
+      UI.renderSheet();
+    } else if (act === 'play-game') {
+      PL.ui.close(); ({ lake: PL.lake, flight: PL.flight, fish: PL.fishing })[btn.dataset.game].open();
     } else if (act === 'hive-upgrade') {
       var ux = parseInt(btn.getAttribute('data-x'), 10);
       var uy = parseInt(btn.getAttribute('data-y'), 10);
@@ -14339,6 +14565,11 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     });
   };
 
+  /** Ближайший уровень, на котором откроется новое */
+  UI.nextUnlock = function (lvl) {
+    var n = (PL.data.levels || []).find(function (l) { return l.level > lvl && l.unlocks.length; });
+    return n ? '<p class="card-desc" style="text-align:center">Дальше, на ' + n.level + ' уровне: ' + PL.util.esc(n.unlocks.join(', ')) + '</p>' : '';
+  };
   UI.showLevelUpModal = function (payload) {
     if (!payload) return;
     enqueueModal(function () {
@@ -14361,6 +14592,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
             unlocks.map(function (u) { return '<p class="card-desc">• ' + PL.util.esc(u) + '</p>'; }).join('') +
             '</div>'
           : '') +
+        UI.nextUnlock(lvl) +
         '<button type="button" class="btn btn-primary btn-full" data-overlay-action="close-modal">Отлично</button>'
       );
     });
@@ -14938,7 +15170,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
 /* Лесное озеро. Игра живёт в состоянии текущей пасеки, а не в отдельном сейве. */
 (()=>{
   'use strict';
-  const PL=window.PL,N=7,range=Array.from({length:49},(_,i)=>i);
+  const PL=window.PL,UI=PL._ui,N=7,range=Array.from({length:49},(_,i)=>i);
   const names=['Кувшинка','Капля','Лист','Мёд','Земляника','Ракушка'];
   const make=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
   const pieces=[
@@ -15013,7 +15245,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   document.body.append(dialog);
   const el=s=>dialog.querySelector(s);
   let selected=-1,busy=false,drag=null,epoch=0;
-  const reward=l=>10+Math.min(l,30)*2;
+  const reward=l=>PL.game.gameCoins(10+Math.min(l,30)*2);
   const speedPrize=l=>Math.min(3,1+Math.floor(l/10)); // монеты ускорения
   function start(){
     const l=state().level;
@@ -15025,15 +15257,14 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     PL.render.resetView();sound('ui_close');
   }
   function open(){
-    if(PL.game.getState().player.level<2){
-      PL.bus.emit('toast',{text:'Лесное озеро откроется на втором уровне пасечника',type:'info'});return;
-    }
+    var gi=PL.game.gameInfo('lake');
+    if(!gi.ok){PL.ui.open('territory',{id:gi.field.id});return}
     const s=state();if(!s.round)return start();
     const r=s.round;
     if(!r.won&&r.left&&(matches(r.board).length||!move(r.board)))r.board=fresh(s.level);
     epoch++;busy=false;selected=-1;drag=null;
     dialog.style.backgroundImage='linear-gradient(#102e2417,#0c40392b),url("'+(window.farmArt?.['assets/img/lake.jpg']||'assets/img/lake.jpg')+'")';
-    dialog.innerHTML='<div class="lake-game"><header><button data-l="exit" aria-label="Вернуться на пасеку">‹</button><div><small>ТРИ В РЯД · УРОВЕНЬ '+s.level+'</small><h2>Лесное озеро</h2></div><button data-l="hint" aria-label="Подсказка" title="Показать ход">?</button></header>'+
+    dialog.innerHTML='<div class="lake-game"><header><button data-l="exit" aria-label="Вернуться на пасеку">‹</button><div><small>ТРИ В РЯД · '+UI.demoEnd('lake').tag(s.level)+'</small><h2>Лесное озеро</h2></div><button data-l="hint" aria-label="Подсказка" title="Показать ход">?</button></header>'+
       '<section><div class="lake-score"><div>Очки <b id="lpoints"></b></div><div>Ходы <b id="lturns"></b></div></div><progress id="lprogress" max="'+target(s.level)+'"></progress>'+
       '<div class="lake-grid">'+range.map(i=>'<button data-i="'+i+'"></button>').join('')+'<canvas class="lake-fx" aria-hidden="true"></canvas></div></section>'+
       '<footer id="lmsg" aria-live="polite"></footer></div>';
@@ -15053,14 +15284,14 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     });
   }
   function result(){
-    const s=state(),r=s.round;
+    const s=state(),r=s.round,D=UI.demoEnd('lake');
     if(!r.won&&r.left){
       el('#lmsg').textContent='Собери три в ряд. Квадрат из четырёх взрывается, четыре и больше в ряд стекают мёдом.';return;
     }
     el('[data-l=hint]').disabled=true;
     el('#lmsg').textContent='Набрано '+r.score+' очков за '+(turns(s.level)-r.left)+' ходов';
-    el('section').insertAdjacentHTML('beforeend','<div class="lake-result"><div><small>УРОВЕНЬ '+s.level+'</small><h2>'+(r.won?'Уровень пройден!':'Ходы закончились')+'</h2><p>'+(r.won?'В копилке пасеки ещё '+reward(s.level)+' монет.</p><p class="speed-prize">'+PL._ui.speedIcon+'<b>+'+speedPrize(s.level)+'</b> '+(speedPrize(s.level)===1?'монета ускорения':'монеты ускорения')+': пропустит '+speedPrize(s.level)*5+' мин на пасеке':'Цель: '+target(s.level)+' очков. Можно попробовать ещё раз.')+'</p><button class="btn btn-primary" data-l="again">'+(r.won?'Уровень '+(s.level+1):'Играть снова')+'</button><button class="btn btn-secondary" data-l="exit">На пасеку</button></div></div>');
-    el('[data-l=again]').focus();
+    el('section').insertAdjacentHTML('beforeend','<div class="lake-result"><div><small>УРОВЕНЬ '+s.level+'</small><h2>'+(r.won?'Уровень пройден!':'Ходы закончились')+'</h2><p>'+(r.won?'В копилке пасеки ещё '+(r.prize||reward(s.level))+' монет.</p><p class="speed-prize">'+PL._ui.speedIcon+'<b>+'+speedPrize(s.level)+'</b> '+(speedPrize(s.level)===1?'монета ускорения':'монеты ускорения')+(D.over?'':': пропустит '+speedPrize(s.level)*5+' мин на пасеке'):'Цель: '+target(s.level)+' очков. Можно попробовать ещё раз.')+'</p>'+(D.over?'<p>'+D.text+'</p><button class="btn btn-primary" data-l="field">'+D.btn+'</button>':'<button class="btn btn-primary" data-l="again">'+(r.won?'Уровень '+(s.level+1):'Играть снова')+'</button>')+'<button class="btn btn-secondary" data-l="exit">На пасеку</button></div></div>');
+    el('.lake-result .btn-primary').focus();
   }
   function hint(){
     const r=state().round;if(busy||r.won||!r.left)return;
@@ -15095,7 +15326,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     }
     const shuffle=removed.length>0||!move(board);
     r.board=shuffle?fresh(s.level):board;r.left--;r.score+=points;
-    if(r.score>=target(s.level)){r.won=true;const R=PL.game.getState().res;R.coins+=reward(s.level);R.speed=(R.speed||0)+speedPrize(s.level)}
+    if(r.score>=target(s.level)){r.won=true;const R=PL.game.getState().res;{const c=reward(s.level);R.coins+=c;PL.game.getState().stats.coinsEarned+=c;r.prize=c}R.speed=(R.speed||0)+speedPrize(s.level)}
     save();
     for(let i=0;i<waves.length;i++){
       const w=waves[i],bang=w.squares.length,flow=w.drips.length;draw(w.before);
@@ -15196,6 +15427,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     switch(btn.dataset.l){
       case 'hint':hint();break;
       case 'exit':close();break;
+      case 'field':{const D=UI.demoEnd('lake');close();D.go();break}
       case 'again':if(state().round.won)state().level++;start();break;
     }
   });
@@ -15219,7 +15451,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
    OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. */
 (()=>{
   'use strict';
-  const PL=window.PL,UI=PL._ui,LVL=2;
+  const PL=window.PL,UI=PL._ui;
   function hashSeed(str){let h=2166136261>>>0;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
   function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
   const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;
@@ -15740,6 +15972,28 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   }
 
 
+  /* ---------- демо: пять уровней-заданий без покупки ---------- */
+  const DEMO=[{t:'Поймай первую рыбу',need:1,add:()=>1},{t:'Поймай 2 рыбы дальше от камышей',need:2,add:f=>f.zone>0?1:0,tip:'Замахнись сильнее, поплавок должен лечь на чистую воду или на глубину.'},
+    {t:'Поймай 2 разных вида',need:2,add:(f,d)=>d.k.includes(f.sp.id)?0:(d.k.push(f.sp.id),1),tip:'Меняй глубину и место, рыба везде своя.'},
+    {t:'Налови 1 кг рыбы',need:1,kg:1,add:f=>f.kg,tip:'Крупная рыба держится ниже и дальше от камышей.'},{t:'Поймай 2 рыбы у самого дна',need:2,add:f=>f.depth>=.65?1:0,tip:'Опусти палец к нижнему краю воды, там стоит наживка.'}];
+  const demoOn=()=>!PL.game.gameInfo('fish').full;
+  function demoRow(){
+    const box=el('#fdemo');if(!box)return;const d=S.demo,q=DEMO[d.l];box.hidden=!demoOn()||!q;if(box.hidden)return;
+    box.innerHTML='<b>Демо '+(d.l+1)+' из '+DEMO.length+': '+q.t+'</b><span class="num">'+(q.kg?kgText(Math.min(d.n,q.need))+' из '+kgText(q.need):d.n+' из '+q.need)+'</span><i><u style="width:'+Math.min(100,d.n/q.need*100)+'%"></u></i>';
+  }
+  function demoCatch(f){
+    const d=S.demo,q=DEMO[d.l];if(!demoOn()||!q)return '';
+    d.n=Math.round((d.n+q.add(f,d))*1000)/1000;if(d.n<q.need)return q.tip||'';
+    const c=PL.game.gameCoins(12+d.l*4);PL.game.grant({coins:c});d.l++;d.n=0;d.k=[];
+    if(d.l>=DEMO.length){const run=G;setTimeout(()=>{if(dialog.open&&G===run)demoOver()},1900)}
+    return 'Демо-уровень '+d.l+' пройден: +'+c+' монет';
+  }
+  function demoOver(){
+    const D=UI.demoEnd('fish');if(!D.over||el('.lake-result'))return;
+    el('.fish-stage').insertAdjacentHTML('beforeend','<div class="lake-result"><div><small>ДЕМО 5 ИЗ 5</small><h2>Знатный улов!</h2><p>'+D.text.replace(/С \d+ уровня играют/,'Дальше рыбачат')+'</p><button type="button" class="btn btn-primary" data-f="field">'+D.btn+'</button><button type="button" class="btn btn-secondary" data-f="exit">На пасеку</button></div></div>');
+    el('.lake-result .btn-primary').focus();
+  }
+
   /* ---------- улов ---------- */
   function landed(sp,kg){
     const isNew=!S.log[sp.id],isBest=!S.best[sp.id]||kg>S.best[sp.id],give={xp:6+Math.round(kg*2)+({common:0,uncommon:4,rare:10,epic:22,legendary:60}[sp.rar])},note=[];
@@ -15749,9 +16003,10 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     if(sp.rar==='legendary'){give.jelly=3;note.push('+3 молочка')}
     if(sp.rar==='epic'||sp.rar==='legendary'){PL.game.giveSpeed(sp.rar==='epic'?1:2);note.push('+'+(sp.rar==='epic'?1:2)+' ускорение')}
     PL.game.grant(give);
+    const dm=demoCatch({sp,kg,zone:G.bobber.zone,depth:G.bobber.depth});if(/пройден/.test(dm))note.unshift(dm);
     G.caughtFlash={sp,kg,t:0,note:note[0]||(isBest?'Личный рекорд':'Положил в садок')};
     splash(G.boatX*W+40,waterY(),30,1.5);sound('levelup');
-    say(sp.name+', '+kgText(kg)+(isBest&&!isNew?'. Рекорд!':''),(note.length?note.join(', ')+'. ':'')+'Рыба в садке, отвезёт машина. Зажми, чтобы забросить снова.');
+    say(sp.name+', '+kgText(kg)+(isBest&&!isNew?'. Рекорд!':''),(note.length?note.join(', ')+'. ':'')+(dm&&!/пройден/.test(dm)?dm:'Рыба в садке, отвезёт машина. Зажми, чтобы забросить снова.'));
     const b=BAITS.find(v=>v.need===S.caught);if(b)PL.bus.emit('toast',{text:'Новая наживка: '+b.name.toLowerCase(),type:'ok'});
     PL.game.changed('fishing');panel();
   }
@@ -15759,7 +16014,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   /* ---------- окно ---------- */
   function panel(){
     if(!dialog.open)return;
-    const fmt=PL.util.fmt,coins=PL.game.getState().res.coins;
+    demoRow();const fmt=PL.util.fmt,coins=PL.game.getState().res.coins;
     el('#fkg').textContent=fmt(S.kg)+' кг';
     el('#fbaits').innerHTML=BAITS.map((b,i)=>{const lock=S.caught<b.need;return '<button type="button" data-f="bait:'+i+'" aria-pressed="'+(S.bait===i)+'"'+(lock?' disabled':'')+'><i style="background:'+b.color+'"></i><b>'+b.name+'</b><small>'+(lock?'после '+b.need+' рыб':b.d)+'</small></button>'}).join('');
     const up=(k,names,cost,d)=>{const l=S[k],c=cost[l+1];return '<div class="fish-up"><div><b>'+names[l]+'</b><small>'+d+' Уровень '+(l+1)+' из '+names.length+'</small></div>'+(c?'<button type="button" class="btn btn-sm btn-wood" data-f="up:'+k+'"'+(coins>=c?'':' disabled')+'>'+fmt(c)+' монет</button>':'<em>лучшее</em>')+'</div>'};
@@ -15788,7 +16043,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     update(dt);draw();meters();raf=requestAnimationFrame(frame);
   }
   function press(){
-    if(G.holding)return;G.holding=true;
+    if(G.holding||UI.demoEnd('fish').over)return;G.holding=true;
     if(G.mode==='idle')startCharge();
     else if(G.mode==='bite')hookFish();
     else if(G.mode==='waiting'){if(G.target&&G.target.sp.temper==='shy'&&G.nibbles)missBite('Рано дёрнул: осторожная рыба ушла.');else say('Терпение…','Это ещё не поклёвка. Жди красный знак.')}
@@ -15797,10 +16052,11 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   function aim(e){if(G.mode!=='idle'&&G.mode!=='charging')return;const r=el('canvas').getBoundingClientRect(),y=(e.clientY-r.top)/r.height;if(y>.42)G.aim=clamp((y-.42)/.55,.05,1)}
   function open(){
     const st=PL.game.getState();
-    if(st.player.level<LVL){PL.bus.emit('toast',{text:'Рыбалка откроется на втором уровне пасечника',type:'info'});return}
+    var gi=PL.game.gameInfo('fish');
+    if(!gi.ok){PL.ui.open('territory',{id:gi.field.id});return}
     S=st.fishing;sid=PL.game.season().id;fresh();lastMsg='';
     dialog.innerHTML='<div class="lake-game hut-game fish-game"><header><button type="button" data-f="exit" aria-label="Вернуться на пасеку">‹</button><div><small id="fzone"></small><h2>Рыбалка</h2></div><span class="fish-kg" aria-label="В садке" id="fkg"></span></header>'+
-      '<section class="fish-stage"><canvas tabindex="0" aria-label="Озеро. Зажми и отпусти, чтобы забросить; нажми при поклёвке; держи, чтобы тянуть"></canvas>'+
+      '<div class="fish-demo" id="fdemo" role="status" hidden></div><section class="fish-stage"><canvas tabindex="0" aria-label="Озеро. Зажми и отпусти, чтобы забросить; нажми при поклёвке; держи, чтобы тянуть"></canvas>'+
       '<button type="button" class="fish-row l" data-row="left" aria-label="Лодка влево">‹</button><button type="button" class="fish-row r" data-row="right" aria-label="Лодка вправо">›</button>'+
       '<div class="fish-hud"><div id="fmeter" data-mode="none"><div class="m-power"><span>Замах</span><i><u id="fpower"></u></i></div><div class="m-fight"><span>Леска <b id="fhint"></b></span><i class="ten"><u id="ften"></u></i><span>До лодки</span><i><u id="fst"></u></i></div></div>'+
       '<div class="fish-msg" role="status"><b id="fbig"></b><span id="fsmall"></span></div></div></section>'+
@@ -15824,6 +16080,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   dialog.addEventListener('click',e=>{
     const b=e.target.closest('[data-f]');if(!b||b.disabled)return;const [a,x]=b.dataset.f.split(':');
     if(a==='exit'){close();return}
+    if(a==='field'){const D=UI.demoEnd('fish');close();D.go();return}
     if(a==='depot'){close();PL.depot.open();return}
     sound('tap');
     if(a==='bait'){S.bait=+x;PL.game.changed('fishing')}
@@ -15832,14 +16089,14 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
     panel();
   });
   dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
-  PL.fishing={open,close,LVL,SPECIES,_g:()=>G,_step:dt=>{update(dt)},_press:press,_release:release,_draw:drawFishShape};
+  PL.fishing={open,close,SPECIES,_g:()=>G,_step:dt=>{update(dt)},_press:press,_release:release,_draw:drawFishShape};
 })();
 
 ;
 /* Медовый полёт: пчёлка пролетает между сотами и берёзами. Прогресс хранится в сейве пасеки. */
 (()=>{
   'use strict';
-  const PL=window.PL,TAU=Math.PI*2,HGT=600,GROUND=548,UNLOCK=3;
+  const PL=window.PL,UI=PL._ui,TAU=Math.PI*2,HGT=600,GROUND=548,UNLOCK=3;
   const state=()=>PL.game.getState().flight;
   const sound=name=>PL.bus.emit('sfx',{name});
   const save=()=>PL.bus.emit('state:changed',{reason:'flight'});
@@ -15951,8 +16208,8 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   /* Все преграды позади: пчела сама заходит в леток. Награда записывается сразу, чтобы не потерялась при выходе. */
   function land(){
     g.mode='land';g.landT=0;g.from={x:g.x,y:g.y,f:g.finishX};
-    const s=state(),l=s.level,coins=reward(l)+g.nectar*2;
-    PL.game.getState().res.coins+=coins;g.pollen=pollenWin(l);givePollen(g.pollen);
+    const s=state(),l=s.level,coins=PL.game.gameCoins(reward(l)+g.nectar*2);
+    PL.game.getState().res.coins+=coins;PL.game.getState().stats.coinsEarned+=coins;g.pollen=pollenWin(l);givePollen(g.pollen);
     s.level=l+1;s.best=0;save();sound('collect');g.prize={coins,l};
   }
 
@@ -16128,19 +16385,19 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   function hideHint(){const h=el('.flight-hint');if(h)h.remove()}
   function showResult(won,coins,l){
     if(!dialog.open)return;
-    const s=state();
+    const s=state(),D=UI.demoEnd('flight');
     const box=document.createElement('div');box.className='lake-result';
     box.innerHTML='<div><small>УРОВЕНЬ '+(won?l:s.level)+'</small><h2>'+(won?'Долетела до улья!':'Пчёлка устала')+'</h2><p>'+
       (won?'В копилке пасеки ещё '+coins+' монет'+(g.nectar?' (с нектаром ×'+g.nectar+')':'')+' и '+g.pollen+' пыльцы.':'Пролетела '+g.passed+' из '+g.gates.length+' преград. Рекорд уровня: '+s.best+'.'+(g.pollen?' Донесла '+g.pollen+' пыльцы.':''))+
-      '</p><button class="btn btn-primary" data-f="again">'+(won?'Уровень '+s.level:'Ещё раз')+'</button><button class="btn btn-secondary" data-f="exit">На пасеку</button></div>';
+      '</p>'+(D.over?'<p>'+D.text+'</p><button class="btn btn-primary" data-f="field">'+D.btn+'</button>':'<button class="btn btn-primary" data-f="again">'+(won?'Уровень '+s.level:'Ещё раз')+'</button>')+'<button class="btn btn-secondary" data-f="exit">На пасеку</button></div>';
     el('.flight-stage').append(box);
-    el('[data-f=again]').focus();
+    el('.lake-result .btn-primary').focus();
   }
 
   function render_shell(){
     const s=state(),p=level(s.level);
     dialog.style.backgroundImage='linear-gradient(#183a1f33,#1e3a1c55),url("'+((window.farmArt&&window.farmArt['assets/img/flight.jpg'])||'assets/img/flight.jpg')+'")';
-    dialog.innerHTML='<div class="lake-game flight-game"><header><button data-f="exit" aria-label="Вернуться на пасеку">‹</button><div><small>ПОЛЁТ · УРОВЕНЬ '+s.level+'</small><h2>Медовый полёт</h2></div><span class="flight-lvl num">'+s.level+'</span></header>'+
+    dialog.innerHTML='<div class="lake-game flight-game"><header><button data-f="exit" aria-label="Вернуться на пасеку">‹</button><div><small>ПОЛЁТ · '+UI.demoEnd('flight').tag(s.level)+'</small><h2>Медовый полёт</h2></div><span class="flight-lvl num">'+s.level+'</span></header>'+
       '<section><div class="lake-score"><div>Преграды <b id="fgates"></b></div><div>Нектар <b id="fnectar"></b></div></div><progress id="fprogress" max="'+p.gates+'"></progress>'+
       '<div class="flight-stage"><canvas aria-label="Пчёлка летит через лес"></canvas><div class="flight-hint">Жми, кликай или пробел, чтобы взмахнуть крыльями</div></div></section>'+
       '<footer aria-live="polite">Пролети между сотами и берёзами до улья. Цветы в проходах дают бонус.</footer></div>';
@@ -16148,9 +16405,8 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   }
 
   function open(){
-    if(PL.game.getState().player.level<UNLOCK){
-      PL.bus.emit('toast',{text:'Медовый полёт откроется на '+UNLOCK+'-м уровне пасечника',type:'info'});return;
-    }
+    var gi=PL.game.gameInfo('flight');
+    if(!gi.ok){PL.ui.open('territory',{id:gi.field.id});return}
     epoch++;render_shell();
     if(!dialog.open)dialog.showModal();
     resize();newRun();updateHud();
@@ -16165,7 +16421,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   function again(){
     el('.lake-result')&&el('.lake-result').remove();
     const s=state();
-    el('small').textContent='ПОЛЁТ · УРОВЕНЬ '+s.level;el('.flight-lvl').textContent=s.level;
+    el('small').textContent='ПОЛЁТ · '+UI.demoEnd('flight').tag(s.level);el('.flight-lvl').textContent=s.level;
     el('#fprogress').max=level(s.level).gates;
     newRun();updateHud();
     el('.flight-stage').insertAdjacentHTML('beforeend','<div class="flight-hint">Жми, чтобы взлететь</div>');
@@ -16178,6 +16434,7 @@ window.PL.couponIds=["ce975c6fa9369146608914254e1a538de41c0598dab5828dc2f9e3216a
   dialog.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.f==='exit')close();
+    else if(b.dataset.f==='field'){const D=UI.demoEnd('flight');close();D.go()}
     else if(b.dataset.f==='again')again();
   });
   dialog.addEventListener('keydown',e=>{
@@ -16969,7 +17226,7 @@ n._k=key;PL.patch(n,h);
 (()=>{
   'use strict';
   const PL=window.PL,UI=PL._ui,G=PL.game,HP=PL.heroPath;
-  const LVL=3,WARN=15,SPD=21,GAP=75;
+  const LVL=6,WARN=15,SPD=21,GAP=75;
   const T={
     hive:{n:'Улей-рой',d:'Боевой рой жалит медведя, пока тот рядом.',cost:{coins:120,wax:4},dps:[9,15,23,34,48],r:100,road:false},
     light:{n:'Свето-шумовая станция',d:'Каждые 5 секунд вспышка и вой: медведь замирает.',cost:{coins:200,wax:6},hit:[15,24,36,52,74],stun:[1.5,2,2.6,3,3.4],every:5,r:120,road:false},
@@ -16990,18 +17247,20 @@ n._k=key;PL.patch(n,h);
   const S=()=>G.getState(),st=()=>S().bears;
   const say=(k,x,u)=>PL.keeper&&PL.keeper.say(k,x,u),sfx=n=>PL.bus.emit('sfx',{name:n});
   let raid=null,idle=0,boot=20,hudT=0,fx=[],lastHit=0;
+  /* с 6 уровня; у кого набеги уже были раньше, оборона остаётся */
+  const early=()=>S().player.level<LVL&&!st().raids&&!Object.keys(st().slots).length;
   const paused=()=>!!(document.querySelector('dialog[open]')||(UI.isModalOpen&&UI.isModalOpen())||(PL.visit&&PL.visit.active())||(PL.edit&&PL.edit.active())||(PL.accounts&&PL.accounts.busy));
   const hives=()=>Object.keys(S().map.tiles).filter(k=>{const t=S().map.tiles[k];return t.kind==='hive'&&!t.broken});
 
   /* ---------- расписание ---------- */
   const MARK=[.3,.75];
   function due(){
-    const s=S(),se=G.season();if(s.player.level<LVL||se.id==='winter'||!hives().length)return null;
+    const s=S(),se=G.season();if(early()||se.id==='winter'||!hives().length)return null;
     const i=MARK.findIndex((m,n)=>se.progress>=m&&!st().done[se.year+'-'+se.idx+'-'+n]);
     return i<0?null:se.year+'-'+se.idx+'-'+i;
   }
   function nextIn(){
-    const s=S(),se=G.season();if(s.player.level<LVL)return {locked:true};
+    const s=S(),se=G.season();if(early())return {locked:true};
     if(se.id==='winter')return {sleep:true};
     const m=MARK.find((v,n)=>!st().done[se.year+'-'+se.idx+'-'+n]);
     return m==null?{later:true}:{sec:Math.max(0,(m-se.progress)*se.def.lenSec)};
@@ -17144,7 +17403,7 @@ n._k=key;PL.patch(n,h);
     return false;
   }
   function open(slot){
-    if(S().player.level<LVL){PL.bus.emit('toast',{text:'Медведи придут с '+LVL+'-го уровня пасечника, тогда откроется оборона',type:'info'});PL.render.visitBears();return}
+    if(early()){PL.bus.emit('toast',{text:'Медведи придут с '+LVL+'-го уровня пасечника, тогда откроется оборона',type:'info'});PL.render.visitBears();return}
     PL.render.visitBears(slot);PL.ui.open('defense',{slot:slot||null});
   }
   /* ---------- панель ---------- */
@@ -17181,7 +17440,7 @@ n._k=key;PL.patch(n,h);
     UI.renderSheet();
   }
   function hud(){
-    if(!S()||!st()||S().player.level<LVL)return null;
+    if(!S()||!st()||early())return null;
     const icon='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="5.500" cy="6" r="3" fill="#6b3d1c"/><circle cx="18.500" cy="6" r="3" fill="#6b3d1c"/><circle cx="12" cy="13" r="9" fill="#8a5226"/><ellipse cx="12" cy="16" rx="4.600" ry="3.600" fill="#e7c79a"/><ellipse cx="12" cy="14.500" rx="1.800" ry="1.300" fill="#2b1a0c"/><circle cx="8.500" cy="11" r="1.200" fill="#2b1a0c"/><circle cx="15.500" cy="11" r="1.200" fill="#2b1a0c"/></svg>';
     if(raid&&raid.phase!=='back')return {icon,alert:true,text:raid.phase==='warn'?'Волна '+raid.w.no+': '+clock(WARN-raid.t):'Медведи: '+raid.bears.filter(b=>b.mode!=='gone'&&b.mode!=='flee').length};
     const broken=Object.values(S().map.tiles).filter(t=>t.broken).length;
@@ -17196,7 +17455,7 @@ n._k=key;PL.patch(n,h);
   }
   PL.bus.on('state:changed',e=>{if(e&&(e.reason==='init'||e.reason==='reset'||e.reason==='visit')){raid=null;boot=20;fx=[]}});
   PL.bus.on('time:skipped',()=>{idle=Math.max(idle,25)}); // после прыжка во времени дать оглядеться
-  PL.bears={wave,step,hit,open,panel,act,hud,heroPos,busy:()=>!!raid&&raid.phase!=='back',T,DEN,ROAD,SLOTS,POST,LVL,
+  PL.bears={wave,step,hit,open,panel,act,hud,heroPos,busy:()=>!!raid&&raid.phase!=='back',T,DEN,ROAD,SLOTS,POST,LVL,early,
     view:()=>({raid,fx,slots:(S()&&st()&&st().slots)||{}}),nextIn,
     _start:k=>start(k||'9999-1-0'),_clear:()=>{raid=null;idle=0;boot=0}};
 })();
@@ -17404,6 +17663,7 @@ n._k=key;PL.patch(n,h);
       '<div class="card card--highlight hall-top"><img src="'+url('hall'+(k+1))+'" alt="'+STAGES[k].name+'"><div><div class="card-title">'+STAGES[k].name+'</div><div class="card-desc">Уровень пасеки '+l+' из 20</div>'+
       (nx?'<div class="hall-bar"><i style="width:'+Math.round(Math.max(0,Math.min(1,i.progress||0))*100)+'%"></i></div><div class="card-desc">Опыт: '+f(Math.floor(i.xp))+' из '+f(i.need)+'</div>':'<div class="card-desc">Ратуша построена полностью.</div>')+'</div></div>'+
       (nx?'<div class="card hall-next"><img src="'+url(nx.img)+'" alt=""><div><div class="card-desc">На '+(l+1)+' уровне '+(nx.big?'перестроим':'добавим')+'</div><div class="card-title">'+nx.name+'</div><div class="card-desc">Платить не нужно: опыт дают урожай, посадки, продажи и мини-игры.</div></div></div>':'')+
+      (l<20?'<div class="card"><div class="card-title">Что откроется дальше</div>'+PL.data.levels.filter(q=>q.level>l&&q.unlocks.length).slice(0,3).map(q=>'<div class="hall-road"><b>'+q.level+' ур.</b><span>'+PL.util.esc(q.unlocks.join(', '))+'</span></div>').join('')+'</div>':'')+
       '<ul class="hall-list">'+rows.join('')+'</ul>'};
   }
   const card=l=>{const v=news(l);return v?'<div class="card hall-next"><img src="'+url(v.img)+'" alt=""><div><div class="card-desc">'+(v.big?'Ратуша перестроена':'Обновка у ратуши')+'</div><div class="card-title">'+v.name+'</div></div></div>':''};
@@ -17415,7 +17675,7 @@ n._k=key;PL.patch(n,h);
    Клумба не гибнет и уровень не теряет, но цвести начинает заново. Пока игра закрыта, птиц нет. */
 (()=>{
   'use strict';
-  const PL=window.PL,G=PL.game,HP=PL.heroPath,TAU=Math.PI*2,LVL=10,PECK=5;
+  const PL=window.PL,G=PL.game,HP=PL.heroPath,TAU=Math.PI*2,LVL=12,PECK=5;
   const S=()=>G.getState(),st=()=>S().birds,sfx=n=>PL.bus.emit('sfx',{name:n});
   const say=x=>PL.keeper&&PL.keeper.say(null,x);
   let flock=null,wait=60,fx=[];
